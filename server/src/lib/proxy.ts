@@ -28,13 +28,33 @@ export function withKeyProxy<T>(proxyUrl: string | undefined, fn: () => T): T {
 // was configured. Lazy-loading keeps the proxy feature genuinely zero-cost and
 // zero-risk for the common no-proxy case.
 type Ctor<T> = new (...args: any[]) => T;
+let _undici: typeof import('undici') | null = null;
 let _proxyAgentCtor: Ctor<unknown> | null = null;
 let _socksAgentCtor: Ctor<unknown> | null = null;
 
+async function loadUndici(): Promise<typeof import('undici')> {
+  if (!_undici) _undici = await import('undici');
+  return _undici;
+}
+
 async function loadHttpProxyAgent(): Promise<Ctor<unknown>> {
-  if (!_proxyAgentCtor) _proxyAgentCtor = (await import('undici')).ProxyAgent as unknown as Ctor<unknown>;
+  if (!_proxyAgentCtor) _proxyAgentCtor = (await loadUndici()).ProxyAgent as unknown as Ctor<unknown>;
   return _proxyAgentCtor;
 }
+
+/** Drive an npm-undici Dispatcher with that same module's fetch.
+ *  Node's bundled fetch (undici v8 on Node 26) rejects a v6 Dispatcher with
+ *  `invalid onError method` (#2155). The no-proxy path stays on global fetch
+ *  so flushProxyCache can still swap `undici.globalDispatcher.1`. */
+async function fetchWithDispatcher(
+  url: string,
+  init: RequestInit | undefined,
+  dispatcher: unknown,
+): Promise<Response> {
+  const undici = await loadUndici();
+  return undici.fetch(url, { ...init, dispatcher } as Parameters<typeof undici.fetch>[1]) as unknown as Promise<Response>;
+}
+
 async function loadSocksAgent(): Promise<Ctor<unknown>> {
   if (!_socksAgentCtor) _socksAgentCtor = (await import('socks-proxy-agent')).SocksProxyAgent as unknown as Ctor<unknown>;
   return _socksAgentCtor;
@@ -904,8 +924,72 @@ export async function openProviderWebSocket(url: string, platform: string, optio
     if (!resolved || resolved.isSocks) throw new Error('Native WebSockets require a working HTTP/HTTPS forward proxy; no direct fallback was attempted');
     dispatcher = resolved.dispatcher;
   }
-  const { WebSocket } = await import('undici');
+  const { WebSocket } = await loadUndici();
   return new WebSocket(url, { ...options, ...(dispatcher ? { dispatcher: dispatcher as import('undici').Dispatcher } : {}) });
+}
+
+/**
+ * True for `*.localhost` names (e.g. `ollama.localhost`). RFC 6761 §6.3 makes
+ * them loopback, but many resolvers (glibc without nss-myhostname, minimal
+ * containers, Alpine) answer ENOTFOUND for subdomains. Plain `localhost` is
+ * left to the system resolver, which always maps it via /etc/hosts.
+ */
+function isLocalhostSubdomain(hostname: string): boolean {
+  return hostname.replace(/\.$/, '').toLowerCase().endsWith('.localhost');
+}
+
+export function isLocalhostSubdomainUrl(rawUrl: string): boolean {
+  try {
+    return isLocalhostSubdomain(new URL(rawUrl).hostname);
+  } catch {
+    return false;
+  }
+}
+
+type LookupCallback = (err: NodeJS.ErrnoException | null, address: string | { address: string; family: number }[], family?: number) => void;
+
+/**
+ * DNS lookup that answers `*.localhost` names with loopback. Any other name
+ * fails with ENOTFOUND, so the shared dispatcher below can never map a
+ * different host (a redirect target, say) onto this machine.
+ */
+export function loopbackLookup(hostname: string, options: { all?: boolean; family?: number | string } | LookupCallback, cb?: LookupCallback): void {
+  const callback = (typeof options === 'function' ? options : cb) as LookupCallback;
+  const opts = typeof options === 'function' ? {} : options;
+  if (!isLocalhostSubdomain(hostname)) {
+    const err: NodeJS.ErrnoException = Object.assign(new Error(`getaddrinfo ENOTFOUND ${hostname}`), {
+      code: 'ENOTFOUND', errno: -3008, syscall: 'getaddrinfo', hostname,
+    });
+    callback(err, opts.all ? [] : '', undefined);
+    return;
+  }
+  const family = opts.family === 6 || opts.family === 'IPv6' ? 6 : opts.family === 4 || opts.family === 'IPv4' ? 4 : 0;
+  const addrs = [
+    { address: '127.0.0.1', family: 4 },
+    { address: '::1', family: 6 },
+  ].filter(a => family === 0 || a.family === family);
+  if (opts.all) callback(null, addrs);
+  else callback(null, addrs[0].address, addrs[0].family);
+}
+
+let _localhostDispatcher: unknown;
+async function getLocalhostDispatcher(): Promise<unknown> {
+  if (!_localhostDispatcher) {
+    const { Agent } = await loadUndici();
+    _localhostDispatcher = new Agent({ connect: { lookup: loopbackLookup as never } });
+  }
+  return _localhostDispatcher;
+}
+
+/** Direct (no proxy) fetch. `*.localhost` targets connect over loopback
+ * without asking the system resolver, which is what the URL guard assumed
+ * when it classified them as loopback. */
+async function directFetch(url: string, init: RequestInit | undefined): Promise<Response> {
+  if (isLocalhostSubdomainUrl(url)) {
+    const dispatcher = await getLocalhostDispatcher();
+    return fetchWithDispatcher(url, init, dispatcher);
+  }
+  return fetch(url, init);
 }
 
 /** Route the request through the configured proxy (or straight to fetch). */
@@ -933,7 +1017,7 @@ async function dispatchFetch(
         if (resolved.isSocks) {
           return socksFetch(url, init, resolved.dispatcher as http.Agent, platform, requestType, timeoutMs);
         }
-        return fetch(url, { ...init, dispatcher: resolved.dispatcher } as unknown as RequestInit);
+        return fetchWithDispatcher(url, init, resolved.dispatcher);
       }
       if (proxyRequired) {
         throw proxyRequiredError(platform, 'per-key proxy agent unavailable');
@@ -949,7 +1033,7 @@ async function dispatchFetch(
     if (proxyRequired) {
       throw proxyRequiredError(platform, 'proxy routing disabled or bypassed');
     }
-    return fetch(url, init);
+    return directFetch(url, init);
   }
 
   if (_proxyMode === 'fetch-relay' && _proxyUrl) {
@@ -964,7 +1048,7 @@ async function dispatchFetch(
     if (proxyRequired) {
       throw proxyRequiredError(platform, 'proxy not configured or proxy agent unavailable');
     }
-    return fetch(url, init);
+    return directFetch(url, init);
   }
 
   // SOCKS proxy → http/https fallback
@@ -972,8 +1056,8 @@ async function dispatchFetch(
     return socksFetch(url, init, resolved.dispatcher as http.Agent, platform, requestType, timeoutMs);
   }
 
-  // HTTP/HTTPS proxy → undici (dispatcher is an undici extension not in TS types)
-  return fetch(url, { ...init, dispatcher: resolved.dispatcher } as unknown as RequestInit);
+  // HTTP/HTTPS proxy → npm undici fetch + its ProxyAgent (#2155).
+  return fetchWithDispatcher(url, init, resolved.dispatcher);
 }
 
 /** Send an application-layer HTTP request through a user-controlled fetch
@@ -1147,7 +1231,7 @@ export async function probeProxyUrl(
       if (resolved.isSocks) {
         response = await socksFetch(target, { signal: AbortSignal.timeout(timeoutMs) }, resolved.dispatcher as http.Agent, undefined, 'unknown', timeoutMs);
       } else {
-        response = await fetch(target, { ...{ signal: AbortSignal.timeout(timeoutMs) }, dispatcher: resolved.dispatcher } as unknown as RequestInit);
+        response = await fetchWithDispatcher(target, { signal: AbortSignal.timeout(timeoutMs) }, resolved.dispatcher);
       }
     }
     // A relay answers on the same connection it forwards over, so a 401/403

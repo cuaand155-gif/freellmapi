@@ -6,7 +6,7 @@ import { Switch } from '@/components/ui/switch'
 import { CopyButton } from '@/components/copy-button'
 import { UPDATE_CHECK_CHANGED_EVENT } from '@/components/update-reminder'
 import { apiFetch } from '@/lib/api'
-import { checkDesktopUpdates, hasDesktopUpdater, useDesktopUpdater } from '@/lib/desktop-updater'
+import { checkDesktopUpdates, useDesktopUpdater } from '@/lib/desktop-updater'
 import { useDockerUpdate } from '@/lib/docker-update'
 import { RELEASES_URL } from '@/lib/updates'
 import { useI18n } from '@/i18n'
@@ -65,13 +65,20 @@ function UpdatesContent() {
   // Runs on open and on every retry; state is only set once answers are back.
   useEffect(() => {
     let cancelled = false
-    if (hasDesktopUpdater()) {
-      void checkDesktopUpdates()
-    } else {
-      apiFetch<CheckResult>('/api/update/check')
-        .then(r => { if (!cancelled) setResult(r) }, () => { if (!cancelled) setFailed(true) })
-        .finally(() => { if (!cancelled) setChecking(false) })
+    async function check() {
+      try {
+        const native = await checkDesktopUpdates()
+        if (cancelled || (native && native.phase !== 'unsupported')) return
+        // Portable and store packages expose the bridge but cannot update in-app.
+        const response = await apiFetch<CheckResult>('/api/update/check')
+        if (!cancelled) setResult(response)
+      } catch {
+        if (!cancelled) setFailed(true)
+      } finally {
+        if (!cancelled) setChecking(false)
+      }
     }
+    void check()
     return () => { cancelled = true }
   }, [attempt])
 
@@ -116,11 +123,26 @@ function UpdatesContent() {
       <ArrowUpRight className="size-3" aria-hidden />
     </a>
   )
+  // A failed check or install can always fall back to the installer on the
+  // releases page, so an updater that cannot fix itself is not a dead end.
+  const manualDownload = (
+    <a href={RELEASES_URL} target="_blank" rel="noreferrer noopener" className="mt-1.5 inline-flex items-center gap-0.5 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+      {t('settings.downloadUpdate')}
+      <ArrowUpRight className="size-3" aria-hidden />
+    </a>
+  )
   const retryButton = (
     <Button size="sm" variant="outline" onClick={retry}>{t('updates.tryAgain')}</Button>
   )
 
   function body(): ReactNode {
+    if (failed && (!desktop || desktop.state.phase === 'idle' || desktop.state.phase === 'checking')) {
+      return (
+        <Status icon="error" title={t('settings.checkFailed')} detail={t('updates.offline')} action={retryButton}>
+          {manualDownload}
+        </Status>
+      )
+    }
     if (desktop) {
       const state = desktop.state
       switch (state.phase) {
@@ -162,7 +184,9 @@ function UpdatesContent() {
               title={state.during === 'check' ? t('settings.checkFailed') : t('settings.updateInstallFailed')}
               detail={isNetworkError(state.message) ? t('updates.offline') : state.message}
               action={retryButton}
-            />
+            >
+              {manualDownload}
+            </Status>
           )
         default:
           return null
@@ -170,7 +194,6 @@ function UpdatesContent() {
     }
 
     if (checking && !result) return <Status icon="busy" title={t('keys.checking')} />
-    if (failed) return <Status icon="error" title={t('settings.checkFailed')} detail={t('updates.offline')} action={retryButton} />
     if (!result) return <Status icon="busy" title={t('keys.checking')} />
 
     switch (result.status) {

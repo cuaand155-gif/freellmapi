@@ -60,7 +60,16 @@
     "emailChanged": "E-mail został zmieniony.",
     "passwordReset": "Hasło zresetowane. Zaloguj się ponownie.",
     "resetCodeDockerHint": "Serwer działa w kontenerze Docker? Kod znajduje się w logu kontenera: docker logs <container>.",
-    "desktopSessionFailed": "Panel nie mógł zalogować się do lokalnego serwera. Zamknij FreeLLMAPI i otwórz go ponownie."
+    "desktopSessionFailed": "Panel nie mógł zalogować się do lokalnego serwera. Zamknij FreeLLMAPI i otwórz go ponownie.",
+    "signInWithSso": "Zaloguj się przez {provider}",
+    "orContinueWithPassword": "lub kontynuuj przez e-mail",
+    "reverifyWithSso": "Potwierdź ponownie przez {provider}",
+    "oidcReauthHint": "Potwierdź tożsamość w {provider}, aby uzyskać dostęp do jawnych kluczy.",
+    "oidcReauthSuccess": "Tożsamość zweryfikowana na kolejne 5 minut.",
+    "oidcErrorNotAllowed": "Twoje konto nie ma uprawnień do logowania się do tego panelu.",
+    "oidcErrorUnverifiedEmail": "Dostawca tożsamości musi zweryfikować Twój adres e-mail przed zalogowaniem.",
+    "oidcErrorNoAccount": "Brak pasującego konta, a automatyczne tworzenie kont jest wyłączone.",
+    "oidcErrorFailed": "Logowanie jednokrotne nie powiodło się. Spróbuj ponownie."
   },
   "common": {
     "save": "Zapisz",
@@ -171,7 +180,14 @@
     "updateNow": "Aktualizuj teraz",
     "updatingContainer": "Pobieranie nowego obrazu i ponowne uruchamianie. Strona odświeży się, gdy FreeLLMAPI wróci.",
     "updateNowFailed": "Aktualizator nie przyjął żądania. Sprawdź, czy kontener watchtower działa.",
-    "updateNowTimeout": "FreeLLMAPI nie uruchomił się ponownie po 5 minutach. Sprawdź logi kontenera watchtower."
+    "updateNowTimeout": "FreeLLMAPI nie uruchomił się ponownie po 5 minutach. Sprawdź logi kontenera watchtower.",
+    "injectSystemDate": "System date in prompt",
+    "injectSystemDateHelp": "Prepend today’s UTC date (YYYY-MM-DD) to the system prompt so models query web search for current information. Skipped if the caller already includes a date. Off or Web search is recommended to preserve prompt caching.",
+    "injectSystemDateOff": "Off",
+    "injectSystemDateWebSearch": "Web search",
+    "injectSystemDateAlways": "Always",
+    "readyOnlyModels": "Pokazuj tylko modele, które mogą teraz działać",
+    "readyOnlyModelsHelp": "Aplikacje wczytujące listę modeli, takie jak Open WebUI, widzą tylko modele, które mogą teraz przyjąć zapytanie. Model pojawi się znowu, gdy tylko będzie to możliwe. Aplikacja nadal może poprosić o pełną listę."
   },
   "models": {
     "title": "Modele",
@@ -301,7 +317,8 @@
     "keySelection": "Wybór klucza",
     "keySelectionAuto": "Automatycznie",
     "keySelectionLeastRemaining": "Najmniej pozostało",
-    "keySelectionHint": "Jak wybierać spośród kilku kluczy tego samego dostawcy. Automatycznie zachowuje bieżącą rotację; Najmniej pozostało porządkuje klucze według zaobserwowanego limitu i najpierw próbuje ten, któremu zostało najwięcej.",
+    "keySelectionRoundRobin": "Po kolei",
+    "keySelectionHint": "Jak wybierać spośród kilku kluczy tego samego dostawcy. Automatycznie zachowuje bieżącą rotację; Najmniej pozostało porządkuje klucze według zaobserwowanego limitu i najpierw próbuje ten, któremu zostało najwięcej. Po kolei używa kluczy jeden po drugim, po jednym żądaniu na klucz.",
     "cooldownCeiling": "Najdłuższe automatyczne schłodzenie",
     "cooldownCeilingHint": "Ogranicza, jak długo własne przypuszczenia routera mogą odstawiać zawodzącą parę klucz i model. Drabina zwykle rośnie: 2 min, 10 min, 1 h, 24 h, a błędy salda lub poziomu odstawiają na dobę. Czasy ponowienia podane przez dostawcę nigdy nie są skracane.",
     "cooldownCeilingDefault": "Domyślnie (do 24 h)",
@@ -436,6 +453,7 @@
     "familyHaiku": "Haiku",
     "selectPlatform": "Wybierz dostawcę",
     "addKey": "Dodaj klucz",
+    "addAnotherKey": "Dodaj kolejny klucz API",
     "keyAdded": "Dodano klucz",
     "endpointKeysShareModels": "Klucze tego samego punktu końcowego współdzielą jego modele.",
     "export": "Eksportuj",
@@ -488,6 +506,9 @@
     "customDisplayNameOptional": "opcjonalne",
     "customFamily": "Rodzina",
     "customFamilyPlaceholder": "domyślnie jest to identyfikator modelu",
+    "customEmbeddingInputType": "Input type",
+    "customEmbeddingInputTypeUnset": "Not specified",
+    "customEmbeddingInputTypeNone": "None (symmetric)",
     "customApiKey": "Klucz API",
     "customCapabilities": "Możliwości",
     "addModel": "Dodaj model",
@@ -501,6 +522,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "Punkty końcowe System One muszą akceptować POST <base URL>/systemone, tak jak llama.cpp, Ollama i LM Studio.",
+    "customDecisionFormat": "Format",
     "addingCustom": "Dodawanie…",
     "discoverModels": "Pobierz modele",
     "probeNow": "Przetestuj punkt końcowy",
@@ -560,6 +583,7 @@
     "lastWorkedHint": "Ostatnie działanie: {when}",
     "lastWorkedNever": "Nie obsłużył jeszcze żadnego żądania ani nie przeszedł sprawdzenia",
     "noAutoCheckHint": "Ten dostawca nie pozwala na automatyczne sprawdzanie kluczy. Klucz staje się sprawny po obsłużeniu pierwszego żądania.",
+    "noAutoCheckQuotaHint": "Ten dostawca nie może sprawdzić klucza bez zużycia limitu, więc klucz pozostaje niesprawdzony, dopóki nie obsłuży pierwszego żądania. Z kluczem wszystko jest w porządku.",
     "noModelsYetHint": "Twój katalog nie ma jeszcze modeli tego dostawcy, więc nie ma czego obsługiwać.",
     "proxyEnvHintBefore": "Możliwość konfiguracji również poprzez",
     "proxyEnvHintAfter": "zmienna środowiskowa (ma pierwszeństwo). Pozostaw puste, aby wyłączyć. Przykłady:",
@@ -934,11 +958,21 @@
     "temperature": "Temperatura",
     "topP": "Top P",
     "maxTokens": "Maks. tokenów",
+    "reasoningHeading": "Rozumowanie",
+    "reasoningHelp": "Ile model myśli przed odpowiedzią. Zapisywane dla każdego modelu.",
+    "reasoningUnsupported": "Tylko dla obsługiwanych modeli. Obowiązuje ustawienie domyślne dostawcy.",
+    "reasoningEffort": "Wysiłek",
+    "reasoningOff": "Wyłączone",
+    "reasoningLow": "Niski",
+    "reasoningMedium": "Średni",
+    "reasoningHigh": "Wysoki",
+    "thinkingBudget": "Budżet myślenia",
     "errorTitle": "Żądanie nie powiodło się",
     "attach": "Załącz pliki",
     "addMenu": "Add files and tools",
     "attachTooMany": "W jednej wiadomości możesz załączyć maksymalnie {count} plików.",
     "attachTooLarge": "Plik {name} jest za duży. Limit to {max}.",
+    "attachTextTooLarge": "{name} ma {size}. Pliki tekstowe trafiają do promptu, więc wiadomość może zawierać do {max} tekstu.",
     "attachUnsupported": "{name} nie jest obsługiwany. Załącz obrazy (PNG, JPEG, WebP, GIF) lub pliki tekstowe (TXT, MD, CSV, JSON, LOG).",
     "attachFailed": "Nie udało się odczytać pliku {name}.",
     "noVisionBadge": "Bez obrazów",
@@ -998,7 +1032,8 @@
     "tokMax": "{tokens} tok max",
     "emptyTitle": "Nie ma jeszcze osadzonych modeli",
     "emptyDesc": "Rodziny osadzania pojawiają się tutaj po dodaniu klucza dostawcy obsługującego osadzanie.",
-    "dragToReorder": "Przeciągnij, aby zmienić kolejność dostawcy"
+    "dragToReorder": "Przeciągnij, aby zmienić kolejność dostawcy",
+    "inputTypeTitle": "Asymmetric embedding model: this side of the vector space is sent as input_type."
   },
   "fusion": {
     "title": "Fuzja",
@@ -1233,7 +1268,9 @@
       "hermes": "Samodoskonalący się agent Nous Research z trwałą pamięcią i umiejętnościami, w terminalu lub w aplikacjach czatowych.",
       "pi": "Minimalistyczny agent terminalowy, który kształtujesz własnymi rozszerzeniami, umiejętnościami i szablonami promptów.",
       "reasonix": "Terminalowy agent do programowania stworzony dla DeepSeek, oparty na cache'owaniu prefiksów, by długie sesje pozostawały tanie.",
-      "zcode": "Agent kodujący Z.ai dla jego modeli GLM, łączący się z dowolnym końcowym punktem zgodnym z OpenAI przez rejestr dostawców."
+      "zcode": "Agent kodujący Z.ai dla jego modeli GLM, łączący się z dowolnym końcowym punktem zgodnym z OpenAI przez rejestr dostawców.",
+      "zero": "Lokalny terminalowy agent programistyczny z trwałymi sesjami, uprawnieniami i obsługą dowolnego dostawcy zgodnego z OpenAI.",
+      "dyad": "Otwartoźródłowy kreator aplikacji na komputer; dodaj tę bramę jako własnego dostawcę z adresem URL /v1."
     }
   },
   "update": {
@@ -1373,5 +1410,20 @@
     "tryConfidence": "Pewność: {value}%",
     "tryServedBy": "{model} · {latency} ms",
     "exampleTitle": "Przykładowe żądanie"
+  },
+  "pausedKeys": {
+    "oneWithTime": "1 klucz jest wstrzymany przez darmowe limity. Wróci o {time}.",
+    "manyWithTime": "{count} kluczy jest wstrzymanych przez darmowe limity. Wrócą o {time}.",
+    "manyFirstWithTime": "{count} kluczy jest wstrzymanych przez darmowe limity. Pierwszy wróci o {time}.",
+    "oneNoTime": "1 klucz jest wstrzymany przez darmowe limity. Wróci samoczynnie.",
+    "manyNoTime": "{count} kluczy jest wstrzymanych przez darmowe limity. Wrócą samoczynnie.",
+    "allNoCountWithTime": "Twoje klucze są wstrzymane przez darmowe limity. Pierwszy wróci o {time}.",
+    "allNoCount": "Twoje klucze są wstrzymane przez darmowe limity. Wrócą samoczynnie.",
+    "addMoreProviders": "Dodaj więcej dostawców",
+    "moreProvidersHint": "Więcej dostawców oznacza mniej przerw.",
+    "tryAdding": "Dobre darmowe opcje:",
+    "keyPausedUntil": "Wstrzymany do {time}",
+    "keyPaused": "Wstrzymany przez limity",
+    "groupPaused": "{count} wstrzymane"
   }
 }

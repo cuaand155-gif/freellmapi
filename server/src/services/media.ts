@@ -7,6 +7,7 @@
 // across the providers serving the same modality. The rows are maintained in the
 // published catalog and arrive via catalog-sync (premium on the live tier within
 // ~12h, free once each model is 30 days old) — never seeded by migrations.
+import { setTimeout as wait } from 'node:timers/promises';
 import { getDb } from '../db/index.js';
 import { parseRetryAfterMs } from '../providers/base.js';
 import { RetryHintTracker } from '../lib/retry-hint.js';
@@ -22,14 +23,17 @@ import { isOnCooldown, setCooldown } from './ratelimit.js';
 import { markKeyHealthyFromRequest } from './health.js';
 import { SPEECHIFY_BASE_URL, SPEECHIFY_VERSION } from '../providers/speechify.js';
 import { TYPHOON_BASE_URL } from '../providers/typhoon.js';
+import { BLAZE_BASE_URL } from '../providers/blaze.js';
 import { ELECTRONHUB_BASE_URL } from '../providers/electronhub.js';
 import { SILVR_BASE_URL } from '../providers/silvr.js';
 import { FREEAI_BASE_URL, freeAiAudioUrl } from '../providers/freeai.js';
 import { KENARI_BASE_URL, requireKenariFreeModel } from '../providers/kenari.js';
 import { PLUGSKY_BASE_URL } from '../providers/plugsky.js';
 import { NOVAI_BASE_URL } from '../providers/novai.js';
+import { apifyImage, apifyVideo, ApifyMediaError } from './media-apify.js';
 import { VarosityMediaError, varosityImage, varositySpeech, varosityVideo } from './media-varosity.js';
 import { RimeMediaError, rimeSpeech, rimeTranscription } from './media-rime.js';
+import { googleLiveTranscription } from './media-google-live.js';
 import { solariaTranscription } from './media-solaria.js';
 import { FreeTtsMediaError, freeTtsSpeech } from './media-freetts.js';
 import { VoiceGatewayMediaError, voiceGatewaySpeech, cartesiaTranscription } from './media-voice-gateways.js';
@@ -38,15 +42,15 @@ import { meterCloudflare, type CloudflareNeuronCapError } from './cloudflare-neu
 
 /** Platforms with a media adapter below. catalog-sync gates media rows on this
  *  (decoupled from the chat provider registry — e.g. SiliconFlow is media-only). */
-export const MEDIA_PLATFORMS = new Set(['nvidia', 'pollinations', 'cloudflare', 'siliconflow', 'google', 'speechify', 'electronhub', 'freeai', 'kenari', 'plugsky', 'ovh', 'mistral', 'novai', 'varosity', 'rime', 'groq', 'freetts', 'typecast', 'cartesia', 'silvr']);
+export const MEDIA_PLATFORMS = new Set(['blaze', 'aihorde', 'xkiro', 'nvidia', 'pollinations', 'cloudflare', 'siliconflow', 'google', 'speechify', 'electronhub', 'freeai', 'kenari', 'plugsky', 'ovh', 'mistral', 'novai', 'varosity', 'rime', 'groq', 'freetts', 'typecast', 'cartesia', 'silvr', 'apify']);
 
 /** Video uses a dedicated optional catalog registry so binaries that predate
  *  this modality ignore the rows instead of accidentally ingesting them as
  *  chat models. Keep its adapter allowlist separate for the same reason. */
-export const VIDEO_PLATFORMS = new Set(['pollinations', 'huggingface', 'novai', 'varosity']);
+export const VIDEO_PLATFORMS = new Set(['pollinations', 'huggingface', 'novai', 'varosity', 'apify']);
 
 /** Platforms whose free media path needs no API key (anonymous). */
-const KEYLESS_CAPABLE = new Set(['pollinations']);
+const KEYLESS_CAPABLE = new Set(['pollinations','aihorde']);
 
 /** Platforms with a speech-to-text adapter below. catalog-sync gates the
  *  catalog's `transcriptionModels` entries on this, the way MEDIA_PLATFORMS
@@ -99,6 +103,7 @@ export interface ImageResult {
 async function nativeMediaResult<T>(work: Promise<T>): Promise<T> {
   try { return await work; }
   catch (error) {
+    if (error instanceof ApifyMediaError) throw new MediaError(error.message, error.status);
     if (error instanceof VarosityMediaError) throw new MediaError(error.message, error.status, error.code, error.retryAfterMs);
     if (error instanceof RimeMediaError) throw new MediaError(error.message, error.status, error.code, error.retryAfterMs);
     if (error instanceof FreeTtsMediaError) throw new MediaError(error.message, error.status, error.code, error.retryAfterMs);
@@ -281,7 +286,7 @@ async function mediaFetch(
     timeoutMs,
   );
   if (!r.ok) {
-    if (platform === 'silvr' || platform === 'electronhub' || platform === 'speechflow') {
+    if (platform === 'blaze' || platform === 'xkiro' || platform === 'aihorde' || platform === 'silvr' || platform === 'electronhub' || platform === 'speechflow') {
       await r.body?.cancel();
       throw new MediaError(`${platform} ${modality} request failed (${r.status})`, r.status, undefined, parseRetryAfterMs(r.headers.get('retry-after')));
     }
@@ -457,44 +462,61 @@ async function callImageProvider(
   row: MediaModelRow,
   credential: ProviderCredential,
   p: ImageParams,
+  pinned = false,
+  clientSignal?: AbortSignal,
 ): Promise<Array<{ b64_json?: string; url?: string }>> {
   const key = credential.key;
   const [w, h] = parseSize(p.size);
   switch (row.platform) {
+    case 'aihorde':
+    case 'xkiro':
+      return queuedImage(row.platform, row.model_id, key, p, pinned, clientSignal);
+    case 'blaze':
     case 'electronhub': {
-      if (!key) throw new MediaError('ElectronHub API key required', 401);
-      if (!['qwen-image-2512', 'flux-2-flex', 'realvisxl-5.0', 'flux-2-klein-base-4b'].includes(row.model_id)) throw new MediaError('Unknown ElectronHub image model', 400);
-      if (!cpuCanRunSharp()) throw new MediaError('ElectronHub images require a compatible image decoder', 502);
+      const blaze = row.platform === 'blaze';
+      const label = blaze ? 'BlazeAPI' : 'ElectronHub';
+      const models = blaze
+        ? ['free/gpt-image-2','free/nano-banana','free/nano-banana-2','free/nano-banana-2-lite','free/nano-banana-2.1','free/nano-banana-pro']
+        : ['qwen-image-2512', 'flux-2-flex', 'realvisxl-5.0', 'flux-2-klein-base-4b'];
+      if (blaze && (p.n ?? 1) !== 1) throw new MediaError('BlazeAPI supports one image per request', 400);
+      if (!key) throw new MediaError(label + ' API key required', 401);
+      if (!models.includes(row.model_id)) throw new MediaError('Unknown ' + label + ' image model', 400);
+      if (!cpuCanRunSharp()) throw new MediaError(label + ' images require a compatible image decoder', 502);
       let sharp: typeof import('sharp').default;
       try { sharp = (await import('sharp')).default; }
-      catch { throw new MediaError('ElectronHub images require the optional image decoder', 502); }
-      const r = await mediaFetch(`${ELECTRONHUB_BASE_URL}/images/generations`, 'electronhub', 'image', {
+      catch { throw new MediaError(label + ' images require the optional image decoder', 502); }
+      const r = await mediaFetch(`${blaze ? BLAZE_BASE_URL : ELECTRONHUB_BASE_URL}/images/generations`, row.platform, 'image', {
         method: 'POST', redirect: 'error',
         headers: { 'Content-Type': 'application/json', ...bearerAuthHeader(key) },
-        body: JSON.stringify({ model: row.model_id, prompt: p.prompt, n: p.n ?? 1, size: p.size ?? '1024x1024', response_format: 'b64_json' }),
+        body: JSON.stringify({ model: row.model_id, prompt: p.prompt, n: p.n ?? 1, ...(blaze ? (p.size ? { size: p.size } : {}) : { size: p.size ?? '1024x1024' }), response_format: 'b64_json' }),
       }, 180_000);
       // Request inline images only: never fetch an untrusted or expiring URL
       // or forward credentials to a provider-supplied download location.
       const body = await boundedMediaJson(r, 32 * 1024 * 1024) as { model?: unknown; data?: { b64_json?: unknown }[]; error?: unknown } | null;
-      if (!body || body.error || body.model !== undefined && body.model !== row.model_id || !Array.isArray(body.data) || body.data.length !== (p.n ?? 1)) {
-        throw new MediaError('ElectronHub returned an invalid or substituted image response', 502);
+      // Blaze can echo the exact image ID without its free/ billing namespace.
+      // Only the allowlisted, prefixed ID is ever sent upstream.
+      const substituted = body?.model !== undefined && body.model !== row.model_id && !(blaze && body.model === row.model_id.slice(5));
+      if (!body || body.error || substituted || !Array.isArray(body.data) || body.data.length !== (p.n ?? 1)) {
+        throw new MediaError(label + ' returned an invalid or substituted image response', 502);
       }
       const images: Array<{ b64_json: string }> = [];
       for (const image of body.data) {
-        if (!image || typeof image.b64_json !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(image.b64_json)) throw new MediaError('ElectronHub returned no inline image', 502);
+        if (!image || typeof image.b64_json !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(image.b64_json)) throw new MediaError(label + ' returned no inline image', 502);
         const bytes = Buffer.from(image.b64_json, 'base64');
         const png = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
         const jpeg = bytes.length > 4 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 && bytes[bytes.length - 2] === 255 && bytes[bytes.length - 1] === 217;
         const webp = bytes.length > 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
-        if (!png && !jpeg && !webp) throw new MediaError('ElectronHub returned no recognized image', 502);
+        if (!png && !jpeg && !webp) throw new MediaError(label + ' returned no recognized image', 502);
         try { await sharp(bytes, { limitInputPixels: 16 * 1024 * 1024, failOn: 'warning' }).stats(); }
-        catch { throw new MediaError('ElectronHub returned an invalid or oversized image', 502); }
+        catch { throw new MediaError(label + ' returned an invalid or oversized image', 502); }
         images.push({ b64_json: image.b64_json });
       }
       return images;
     }
     case 'varosity':
       return nativeMediaResult(varosityImage(row.model_id, key, p));
+    case 'apify':
+      return nativeMediaResult(apifyImage(row.model_id, key, p));
     case 'novai':
       return callNovaiImage(row, key, p);
     case 'plugsky': {
@@ -660,6 +682,55 @@ async function boundedMediaJson(response: Response, maximum: number): Promise<un
 /** CogView returns a signed UFile URL, sometimes labelled PNG while containing
  * JPEG bytes. Decode a bounded image and return normalized PNG base64 so SDKs
  * do not inherit that incorrect MIME type or an expiring upstream URL. */
+async function queuedImage(platform:'aihorde'|'xkiro',model:string,key:string|null,p:ImageParams,pinned:boolean,clientSignal?:AbortSignal){
+  const horde=platform==='aihorde',size=horde?'512x512':'1024x1024';
+  const allowed=horde?['Flat-2D Animerge','stable_diffusion','Deliberate','Dreamshaper','AbsoluteReality','AIO Pixel Art']:['sensenova/sensenova-u1.5-lite'];
+  if(!allowed.includes(model)||p.n!=null&&p.n!==1||p.size!=null&&p.size!==size)throw new MediaError(platform+' requires one '+size+' image on a supported route',400);
+  if(!horde&&!key)throw new MediaError('xKiro key required',401);
+  if(!cpuCanRunSharp())throw new MediaError('Image decoder unavailable',502);
+  const sharp=(await import('sharp')).default,base=horde?'https://aihorde.net/api/v2/generate/':'https://api.xkiro.com/v1/images/generations';
+  const hordeKey=key?.trim();
+  const headers:Record<string,string>=horde?{apikey:hordeKey&&hordeKey!=='no-key'?hordeKey:'0000000000','Client-Agent':'FreeLLMAPI:1:freellmapi.co'}:{Authorization:'Bearer '+key};
+  // Anonymous workers may quote a wait of 10–15 minutes. Only an explicit
+  // Pixel Art request waits that long; automatic failover retains its 2m cap.
+  const slowQueue=horde&&pinned&&model==='AIO Pixel Art';
+  const deadline=Date.now()+(slowQueue?20*60_000:120_000), remaining=()=>{const t=deadline-Date.now();if(t<=0)throw new MediaError('Image generation timed out',504);return t;};
+  const json=async(path:string,body?:unknown,max=256000)=>await boundedMediaJson(await mediaFetch(base+path,platform,'image',{method:body?'POST':'GET',headers:{...headers,'Content-Type':'application/json'},redirect:'error',...(body?{body:JSON.stringify(body)}:{})},Math.min(remaining(),120_000),clientSignal),max) as
+    {id?:string;model?:string;status?:string;faulted?:boolean;done?:boolean;generations?:{model?:string;censored?:boolean;img?:string}[];data?:{url?:string}[]};
+  const job=await json(horde?'async':'',horde?{prompt:p.prompt,models:[model],params:{width:512,height:512,steps:10,n:1},nsfw:false,censor_nsfw:true,r2:false,shared:false}:{prompt:p.prompt,model,n:1,size});
+  if(typeof job?.id!=='string'||!/^[a-zA-Z0-9-]{4,120}$/.test(job.id)||!horde&&job.model!==model)throw new MediaError('Invalid image job',502);
+  try { for(;;){
+    await wait(Math.min(remaining(),slowQueue?10_000:horde?5000:3000),undefined,{signal:clientSignal});
+    const info=await json((horde?'check/':'/')+job.id);
+    let bytes:Buffer;
+    if(horde){
+      if(info.faulted)throw new MediaError('Horde job failed',502);
+      if(!info.done)continue;
+      const g=(await json('status/'+job.id,undefined,16*1024*1024)).generations?.[0];
+      if(!g||g.censored||g.model!==model||typeof g.img!=='string'||!g.img.length||!/^[A-Za-z0-9+/]+=*$/.test(g.img))throw new MediaError('Horde returned no matching inline image',502);
+      bytes=Buffer.from(g.img,'base64');
+    }else{
+      if(['pending','processing','queued'].includes(info.status??''))continue;
+      if(info.status!=='succeeded'||info.model!==model||!info.data?.[0]?.url)throw new MediaError('xKiro image job did not produce the requested model',502);
+      const url=new URL(info.data[0].url);
+      if(url.origin!=='https://cdn.xkiro.com'||url.username||url.password||!(await assessProviderUrl(url.href)).allowed)throw new MediaError('Invalid image download origin',502);
+      const r=await mediaFetch(url.href,platform,'image',{redirect:'error'},remaining());
+      if(!r.body)throw new MediaError('Missing image body',502);
+      const reader=r.body.getReader(),chunks:Buffer[]=[];let n=0;
+      try{for(;;){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>16*1024*1024)throw new MediaError('Image exceeds size limit',502);chunks.push(Buffer.from(value));}}finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+      bytes=Buffer.concat(chunks);
+    }
+    const normalized=await sharp(bytes,{limitInputPixels:16*1024*1024,failOn:'warning'}).png().toBuffer();
+    if(normalized.length>16*1024*1024)throw new MediaError('Image exceeds size limit',502);
+    return [{b64_json:normalized.toString('base64')}];
+  }} catch(error) {
+    // Cancel only this request's validated Horde job; never leave an abandoned
+    // queue entry consuming volunteer capacity after timeout/disconnect.
+    if(horde) await mediaFetch(base+'status/'+job.id,platform,'image',{method:'DELETE',headers,redirect:'error'},3500)
+      .then(r=>r.body?.cancel()).catch(()=>{});
+    throw error;
+  }
+}
 async function callNovaiImage(row: MediaModelRow, key: string | null, p: ImageParams): Promise<Array<{ b64_json: string }>> {
   if (!key) throw new MediaError('NovAI API key required', 401);
   if (row.model_id !== 'cogview-3-flash') throw new MediaError('NovAI images support only the tested free CogView 3 Flash route', 400);
@@ -892,6 +963,8 @@ async function callVideoProvider(
   switch (row.platform) {
     case 'varosity':
       return nativeMediaResult(varosityVideo(row.model_id, key, p, clientSignal));
+    case 'apify':
+      return nativeMediaResult(apifyVideo(row.model_id, key, p, clientSignal));
     case 'novai':
       return callNovaiVideo(row, key, p, clientSignal);
     case 'pollinations': {
@@ -1287,17 +1360,26 @@ function chainError(modality: MediaModality, lastError: MediaError | null, hints
 }
 
 /** Generate image(s), failing over across providers serving the modality. */
-export async function runImageGeneration(model: string | undefined, params: ImageParams): Promise<ImageResult> {
+export async function runImageGeneration(model: string | undefined, params: ImageParams, clientSignal?: AbortSignal): Promise<ImageResult> {
   const chain = resolveMediaChain(model, 'image');
   let lastError: MediaError | null = null;
   // Only a chain rate limited end to end earns a Retry-After (the soonest).
   const hints = new RetryHintTracker();
   for (const row of chain) {
+    throwIfClientGone(clientSignal);
     const tried = new Set<number>();
+    let hordeAnonymousRetry = false;
     do {
-      const { credential, budgetBlocked, cooldownBlocked, cooldownRetryAfterMs } = KEYLESS_CAPABLE.has(row.platform)
+      // Use a configured AI Horde key for its normal queue priority. Always
+      // query by platform (never by a foreign bound key); keep the existing
+      // anonymous path when no eligible key is available.
+      const horde = row.platform === 'aihorde' && !hordeAnonymousRetry
+        ? reserveProviderCredential({ ...row, key_id: null }, 0, id => isOnCooldown('aihorde', row.model_id, id))
+        : null;
+      const { credential, budgetBlocked, cooldownBlocked, cooldownRetryAfterMs } = horde?.credential ? horde : KEYLESS_CAPABLE.has(row.platform)
         ? { credential: { id: null, key: null, baseUrl: null, release: () => {} }, budgetBlocked: false, cooldownBlocked: false, cooldownRetryAfterMs: undefined }
-        : reserveProviderCredential(row, 0, keyId => tried.has(keyId));
+        // An Apify 429 is an Actor's monthly allowance: honor the cooldown, as the video chain does.
+        : reserveProviderCredential(row, 0, keyId => tried.has(keyId) || (row.platform === 'apify' && isOnCooldown(row.platform, row.model_id, keyId)));
       if (!credential) {
         if (budgetBlocked) {
           lastError = new MediaError('Monthly key budget exhausted', 429, 'quota_exceeded');
@@ -1312,25 +1394,29 @@ export async function runImageGeneration(model: string | undefined, params: Imag
       if (credential.id != null) tried.add(credential.id);
       const started = Date.now();
       try {
-        const images = await callImageProvider(row, credential, params);
+        const images = await callImageProvider(row, credential, params, model === row.model_id, clientSignal);
         if (!images.length || images.every(i => !i.b64_json && !i.url)) {
           throw new MediaError('upstream returned no image', 502);
         }
         logMedia(row, credential.id, 'success', Date.now() - started, null);
         return { platform: row.platform, modelId: row.model_id, images };
       } catch (err: any) {
+        throwIfClientGone(clientSignal);
         const e = err instanceof MediaError ? err : new MediaError(String(err?.message ?? err), 502);
         logMedia(row, credential.id, 'error', Date.now() - started, e.message.slice(0, 300));
-        if (row.platform === 'custom' && e.status === 429 && credential.id != null) {
+        if ((row.platform === 'custom' || row.platform === 'apify') && e.status === 429 && credential.id != null) {
           setCooldown(row.platform, row.model_id, credential.id, e.retryAfterMs);
         }
         lastError = e;
         hints.record(e.status, e.retryAfterMs);
-        if (![401, 402, 403, 429].includes(e.status)) break;
+        if (row.platform === 'aihorde') {
+          if (e.status !== 401 || credential.id == null || hordeAnonymousRetry) break;
+          hordeAnonymousRetry = true;
+        } else if (![401, 402, 403, 429].includes(e.status)) break;
       } finally {
         credential.release();
       }
-    } while (row.platform === 'custom');
+    } while (row.platform === 'custom' || hordeAnonymousRetry);
   }
   throw chainError('image', lastError, hints);
 }
@@ -1594,6 +1680,7 @@ async function callTranscriptionProvider(
     case 'cartesia':
       return nativeMediaResult(cartesiaTranscription(m.modelId, key, p));
     case 'google': {
+      if (m.modelId === 'gemini-3.5-transcribe-live') return nativeMediaResult(googleLiveTranscription(key, p));
       if (m.modelId !== 'gemini-3.5-transcribe') throw new MediaError('Unknown Google transcription model', 400);
       const r = await mediaFetch('https://generativelanguage.googleapis.com/v1beta/interactions', 'google', 'transcription', {
         method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key ?? '' },

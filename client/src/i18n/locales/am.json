@@ -60,7 +60,16 @@
     "emailChanged": "ኢሜይል በተሳካ ሁኔታ ተቀይሯል።",
     "passwordReset": "የይለፍ ቃል ዳግም ተጀምሯል። እባክዎ ይግቡ።",
     "resetCodeDockerHint": "በ Docker ውስጥ እየሮጠ ነው? ኮዱ በኮንቴይነሩ መዝገብ ውስጥ ነው፦ docker logs <container>።",
-    "desktopSessionFailed": "ዳሽቦርዱ ወደ አካባቢያዊ አገልጋዩ መግባት አልቻለም። FreeLLMAPI ን ዘግተው እንደገና ይክፈቱት።"
+    "desktopSessionFailed": "ዳሽቦርዱ ወደ አካባቢያዊ አገልጋዩ መግባት አልቻለም። FreeLLMAPI ን ዘግተው እንደገና ይክፈቱት።",
+    "signInWithSso": "Sign in with {provider}",
+    "orContinueWithPassword": "or continue with email",
+    "reverifyWithSso": "Re-verify with {provider}",
+    "oidcReauthHint": "Confirm your identity with {provider} to access plaintext keys.",
+    "oidcReauthSuccess": "Identity verified for the next 5 minutes.",
+    "oidcErrorNotAllowed": "Your account is not permitted to sign in to this dashboard.",
+    "oidcErrorUnverifiedEmail": "Your identity provider must verify your email address before signing in.",
+    "oidcErrorNoAccount": "No matching account exists and automatic account creation is disabled.",
+    "oidcErrorFailed": "Single sign-on failed. Please try again."
   },
   "common": {
     "save": "አስቀምጥ",
@@ -171,7 +180,14 @@
     "updateNow": "አሁን አዘምን",
     "updatingContainer": "አዲሱን ምስል እያወረደ እንደገና በመጀመር ላይ። FreeLLMAPI ሲመለስ ይህ ገጽ እንደገና ይጫናል።",
     "updateNowFailed": "አዘማኙ ጥያቄውን አልተቀበለም። የwatchtower ኮንቴይነር እየሰራ መሆኑን ያረጋግጡ።",
-    "updateNowTimeout": "FreeLLMAPI ከ5 ደቂቃ በኋላም እንደገና አልጀመረም። የwatchtower ኮንቴይነርን ምዝግብ ማስታወሻዎች ይመልከቱ።"
+    "updateNowTimeout": "FreeLLMAPI ከ5 ደቂቃ በኋላም እንደገና አልጀመረም። የwatchtower ኮንቴይነርን ምዝግብ ማስታወሻዎች ይመልከቱ።",
+    "injectSystemDate": "System date in prompt",
+    "injectSystemDateHelp": "Prepend today’s UTC date (YYYY-MM-DD) to the system prompt so models query web search for current information. Skipped if the caller already includes a date. Off or Web search is recommended to preserve prompt caching.",
+    "injectSystemDateOff": "Off",
+    "injectSystemDateWebSearch": "Web search",
+    "injectSystemDateAlways": "Always",
+    "readyOnlyModels": "አሁን መስራት የሚችሉ ሞዴሎችን ብቻ ዘርዝር",
+    "readyOnlyModelsHelp": "የሞዴል ዝርዝሩን የሚጭኑ መተግበሪያዎች፣ ለምሳሌ Open WebUI፣ አሁን ጥያቄ መቀበል የሚችሉ ሞዴሎችን ብቻ ያያሉ። ሞዴሉ እንደቻለ ወዲያው ተመልሶ ይታያል። መተግበሪያ አሁንም ሙሉውን ዝርዝር መጠየቅ ይችላል።"
   },
   "models": {
     "title": "ሞዴሎች",
@@ -301,7 +317,8 @@
     "keySelection": "የቁልፍ ምርጫ",
     "keySelectionAuto": "ራስ-ሰር",
     "keySelectionLeastRemaining": "ትንሹ የቀረው",
-    "keySelectionHint": "ከአንድ አቅራቢ በርካታ ቁልፎች መካከል እንዴት እንደሚመረጥ። ራስ-ሰር አሁን ያለውን ተራ ይጠብቃል፤ ትንሹ የቀረው ቁልፎቹን በተስተዋለው ኮታ ደርድሮ ብዙ የቀረውን ቁልፍ አስቀድሞ ይሞክራል።",
+    "keySelectionRoundRobin": "ተራ በተራ",
+    "keySelectionHint": "ከአንድ አቅራቢ በርካታ ቁልፎች መካከል እንዴት እንደሚመረጥ። ራስ-ሰር አሁን ያለውን ተራ ይጠብቃል፤ ትንሹ የቀረው ቁልፎቹን በተስተዋለው ኮታ ደርድሮ ብዙ የቀረውን ቁልፍ አስቀድሞ ይሞክራል። ተራ በተራ ቁልፎቹን በየተራ ይጠቀማል፤ ለእያንዳንዱ አንድ ጥያቄ።",
     "cooldownCeiling": "ረጅሙ አውቶማቲክ ማቀዝቀዣ",
     "cooldownCeilingHint": "የራውተሩ የራሱ ግምቶች የሚወድቅን የቁልፍ እና ሞዴል ጥንድ ለምን ያህል ጊዜ ማግለል እንደሚችሉ ይገድባል። መሰላሉ በተለምዶ 2 ደቂቃ፣ 10 ደቂቃ፣ 1 ሰዓት፣ 24 ሰዓት ይወጣል፣ የክሬዲት ወይም የደረጃ ስህተቶች ደግሞ ለአንድ ቀን ያገልላሉ። አቅራቢው የገለጻቸው የድጋሚ ሙከራ ጊዜያት በፍጹም አይቀነሱም።",
     "cooldownCeilingDefault": "ነባሪ (እስከ 24 ሰዓት)",
@@ -436,6 +453,7 @@
     "familyHaiku": "ሃይኩ",
     "selectPlatform": "አቅራቢ ይምረጡ",
     "addKey": "ቁልፍ አክል",
+    "addAnotherKey": "ሌላ የAPI ቁልፍ ያክሉ",
     "keyAdded": "ቁልፍ ታክሏል",
     "endpointKeysShareModels": "የአንድ መዳረሻ ቁልፎች ተመሳሳይ ሞዴሎችን ይጋራሉ።",
     "export": "ወደ ውጪ መላክ",
@@ -488,6 +506,9 @@
     "customDisplayNameOptional": "ግዴታ ያልሆነ",
     "customFamily": "ቤተሰብ",
     "customFamilyPlaceholder": "የሞዴል መታወቂያ ነባሪዎች",
+    "customEmbeddingInputType": "Input type",
+    "customEmbeddingInputTypeUnset": "Not specified",
+    "customEmbeddingInputTypeNone": "None (symmetric)",
     "customApiKey": "API ቁልፍ",
     "customCapabilities": "ችሎታዎች",
     "addModel": "ሞዴል ያክሉ",
@@ -501,6 +522,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "የSystem One ኢንድፖይንቶች POST <base URL>/systemone መቀበል አለባቸው፣ ልክ እንደ llama.cpp፣ Ollama እና LM Studio።",
+    "customDecisionFormat": "ቅርጸት",
     "addingCustom": "በማከል ላይ...",
     "discoverModels": "ሞዴሎችን አምጣ",
     "probeNow": "የመጨረሻ ነጥቡን ይፈትሹ",
@@ -560,6 +583,7 @@
     "lastWorkedHint": "Last worked: {when}",
     "lastWorkedNever": "Has not served a request or passed a check yet",
     "noAutoCheckHint": "ይህ አቅራቢ ራስ-ሰር የቁልፍ ፍተሻዎችን አይፈቅድም። ቁልፉ የመጀመሪያ ጥያቄውን ካገለገለ በኋላ ጤናማ ይሆናል።",
+    "noAutoCheckQuotaHint": "ይህ አቅራቢ ኮታ ሳያወጣ ቁልፍን መፈተሽ አይችልም፣ ስለዚህ ቁልፉ የመጀመሪያ ጥያቄውን እስኪያገለግል ድረስ ያልተፈተሸ ሆኖ ይቆያል። በቁልፉ ላይ ምንም ችግር የለም።",
     "noModelsYetHint": "ካታሎግዎ ከዚህ አቅራቢ እስካሁን ሞዴሎች የሉትም፣ ስለዚህ የሚያገለግለው ነገር የለም።",
     "proxyEnvHintBefore": "እንዲሁም በ በኩል ሊዋቀር ይችላል",
     "proxyEnvHintAfter": "የአካባቢ ተለዋዋጭ (ቅድሚያ ይሰጣል). ለማሰናከል ባዶውን ይተዉት። ምሳሌዎች",
@@ -934,11 +958,21 @@
     "temperature": "ሙቀት",
     "topP": "Top P",
     "maxTokens": "ከፍተኛ ማስኬቶች",
+    "reasoningHeading": "ማሰላሰል",
+    "reasoningHelp": "ሞዴሉ ከመመለሱ በፊት ምን ያህል እንደሚያስብ። ለእያንዳንዱ ሞዴል ይቀመጣል።",
+    "reasoningUnsupported": "ለሚደገፉ ሞዴሎች ብቻ። የአቅራቢው ነባር ቅንብር ይሠራል።",
+    "reasoningEffort": "ጥረት",
+    "reasoningOff": "ጠፍቷል",
+    "reasoningLow": "ዝቅተኛ",
+    "reasoningMedium": "መካከለኛ",
+    "reasoningHigh": "ከፍተኛ",
+    "thinkingBudget": "የማሰቢያ በጀት",
     "errorTitle": "ጥያቄ አልተሳካም",
     "attach": "ፋይሎችን ያያይዙ",
     "addMenu": "Add files and tools",
     "attachTooMany": "በአንድ መልእክት እስከ {count} ፋይሎች ማያያዝ ይችላሉ።",
     "attachTooLarge": "{name} በጣም ትልቅ ነው። ገደቡ {max} ነው።",
+    "attachTextTooLarge": "{name} መጠኑ {size} ነው። የጽሑፍ ፋይሎች ወደ ጥያቄው ስለሚገቡ አንድ መልእክት እስከ {max} ጽሑፍ ብቻ መያዝ ይችላል።",
     "attachUnsupported": "{name} አይደገፍም። ምስሎችን (PNG, JPEG, WebP, GIF) ወይም የጽሑፍ ፋይሎችን (TXT, MD, CSV, JSON, LOG) ያያይዙ።",
     "attachFailed": "{name} ማንበብ አልተቻለም።",
     "noVisionBadge": "ምስል የለም",
@@ -998,7 +1032,8 @@
     "tokMax": "{tokens} ቶክ ማክስ",
     "emptyTitle": "እስካሁን ምንም የመክተት ሞዴሎች የሉም",
     "emptyDesc": "መክተትን የሚደግፍ የአቅራቢ ቁልፍ ካከሉ በኋላ ቤተሰቦችን መክተት እዚህ ይታያል።",
-    "dragToReorder": "አቅራቢውን እንደገና ለማዘዝ ይጎትቱ"
+    "dragToReorder": "አቅራቢውን እንደገና ለማዘዝ ይጎትቱ",
+    "inputTypeTitle": "Asymmetric embedding model: this side of the vector space is sent as input_type."
   },
   "fusion": {
     "title": "ቅልጥፍና",
@@ -1233,7 +1268,9 @@
       "hermes": "የ Nous Research ራሱን የሚያሻሽል ኤጀንት፣ ቋሚ ማህደረ ትውስታ እና ክህሎቶች ያሉት፣ በተርሚናል ወይም በቻት መተግበሪያዎች ላይ።",
       "pi": "በራስዎ ቅጥያዎች፣ ክህሎቶች እና የጥያቄ አብነቶች የሚቀርጹት አነስተኛ የተርሚናል ኤጀንት።",
       "reasonix": "ለDeepSeek የተሰራ የተርሚናል ኮዲንግ ወኪል፤ ረጅም ክፍለ ጊዜዎች ርካሽ እንዲሆኑ በprefix caching ዙሪያ የተገነባ።",
-      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry."
+      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
+      "zero": "ዘላቂ ክፍለ ጊዜዎች፣ ፈቃዶች እና ከOpenAI ጋር የሚስማማ ማንኛውም አቅራቢ ያለው የአካባቢ ተርሚናል ኮዲንግ ወኪል።",
+      "dyad": "የክፍት ምንጭ የዴስክቶፕ መተግበሪያ ገንቢ፤ ይህን መግቢያ በ/v1 URL እንደ ብጁ አቅራቢ ያክሉ።"
     }
   },
   "update": {
@@ -1373,5 +1410,20 @@
     "tryConfidence": "{value}% እርግጠኛ",
     "tryServedBy": "{model} · {latency} ms",
     "exampleTitle": "የጥያቄ ምሳሌ"
+  },
+  "pausedKeys": {
+    "oneWithTime": "1 ቁልፍ በነጻ ገደብ ምክንያት ለጊዜው ቆሟል። በ {time} ይመለሳል።",
+    "manyWithTime": "{count} ቁልፎች በነጻ ገደብ ምክንያት ለጊዜው ቆመዋል። በ {time} ይመለሳሉ።",
+    "manyFirstWithTime": "{count} ቁልፎች በነጻ ገደብ ምክንያት ለጊዜው ቆመዋል። የመጀመሪያው በ {time} ይመለሳል።",
+    "oneNoTime": "1 ቁልፍ በነጻ ገደብ ምክንያት ለጊዜው ቆሟል። በራሱ ይመለሳል።",
+    "manyNoTime": "{count} ቁልፎች በነጻ ገደብ ምክንያት ለጊዜው ቆመዋል። በራሳቸው ይመለሳሉ።",
+    "allNoCountWithTime": "ቁልፎችዎ በነጻ ገደብ ምክንያት ለጊዜው ቆመዋል። የመጀመሪያው በ {time} ይመለሳል።",
+    "allNoCount": "ቁልፎችዎ በነጻ ገደብ ምክንያት ለጊዜው ቆመዋል። በራሳቸው ይመለሳሉ።",
+    "addMoreProviders": "ተጨማሪ አቅራቢዎችን ያክሉ",
+    "moreProvidersHint": "ተጨማሪ አቅራቢዎች ማለት ያነሱ መቆሞች ናቸው።",
+    "tryAdding": "ጥሩ ነጻ አማራጮች:",
+    "keyPausedUntil": "እስከ {time} ቆሟል",
+    "keyPaused": "በነጻ ገደብ ቆሟል",
+    "groupPaused": "{count} ቆመዋል"
   }
 }

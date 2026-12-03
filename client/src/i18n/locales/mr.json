@@ -60,7 +60,16 @@
     "emailChanged": "ईमेल यशस्वीरित्या बदलला.",
     "passwordReset": "पासवर्ड रीसेट झाला. कृपया साइन इन करा.",
     "resetCodeDockerHint": "Docker मध्ये चालवत आहात? कोड कंटेनर लॉगमध्ये आहे: docker logs <container>.",
-    "desktopSessionFailed": "डॅशबोर्ड लोकल सर्व्हरमध्ये साइन इन करू शकला नाही. FreeLLMAPI बंद करून पुन्हा उघडा."
+    "desktopSessionFailed": "डॅशबोर्ड लोकल सर्व्हरमध्ये साइन इन करू शकला नाही. FreeLLMAPI बंद करून पुन्हा उघडा.",
+    "signInWithSso": "Sign in with {provider}",
+    "orContinueWithPassword": "or continue with email",
+    "reverifyWithSso": "Re-verify with {provider}",
+    "oidcReauthHint": "Confirm your identity with {provider} to access plaintext keys.",
+    "oidcReauthSuccess": "Identity verified for the next 5 minutes.",
+    "oidcErrorNotAllowed": "Your account is not permitted to sign in to this dashboard.",
+    "oidcErrorUnverifiedEmail": "Your identity provider must verify your email address before signing in.",
+    "oidcErrorNoAccount": "No matching account exists and automatic account creation is disabled.",
+    "oidcErrorFailed": "Single sign-on failed. Please try again."
   },
   "common": {
     "save": "जतन करा",
@@ -171,7 +180,14 @@
     "updateNow": "आता अपडेट करा",
     "updatingContainer": "नवीन इमेज ओढली जात आहे आणि रीस्टार्ट होत आहे. FreeLLMAPI परत आल्यावर हे पेज रीलोड होईल.",
     "updateNowFailed": "अपडेटरने विनंती स्वीकारली नाही. watchtower कंटेनर चालू आहे का ते तपासा.",
-    "updateNowTimeout": "५ मिनिटांनंतरही FreeLLMAPI रीस्टार्ट झाले नाही. watchtower कंटेनरचे लॉग तपासा."
+    "updateNowTimeout": "५ मिनिटांनंतरही FreeLLMAPI रीस्टार्ट झाले नाही. watchtower कंटेनरचे लॉग तपासा.",
+    "injectSystemDate": "System date in prompt",
+    "injectSystemDateHelp": "Prepend today’s UTC date (YYYY-MM-DD) to the system prompt so models query web search for current information. Skipped if the caller already includes a date. Off or Web search is recommended to preserve prompt caching.",
+    "injectSystemDateOff": "Off",
+    "injectSystemDateWebSearch": "Web search",
+    "injectSystemDateAlways": "Always",
+    "readyOnlyModels": "फक्त आता चालू शकणारी मॉडेल्स दाखवा",
+    "readyOnlyModelsHelp": "मॉडेल यादी लोड करणारी ॲप्स, जसे Open WebUI, फक्त आत्ता विनंती स्वीकारू शकणारी मॉडेल्स पाहतील. मॉडेल तयार होताच पुन्हा दिसेल. ॲप अजूनही पूर्ण यादी मागू शकते."
   },
   "models": {
     "title": "मॉडेल्स",
@@ -301,7 +317,8 @@
     "keySelection": "की निवड",
     "keySelectionAuto": "स्वयंचलित",
     "keySelectionLeastRemaining": "सर्वात कमी शिल्लक",
-    "keySelectionHint": "एकाच पुरवठादाराच्या अनेक कींपैकी कशी निवड करावी. स्वयंचलित सध्याचे रोटेशन कायम ठेवते; सर्वात कमी शिल्लक निरीक्षण केलेल्या कोट्यानुसार की क्रमवारीत लावते आणि सर्वाधिक शिल्लक असलेली की आधी वापरून पाहते.",
+    "keySelectionRoundRobin": "आळीपाळीने",
+    "keySelectionHint": "एकाच पुरवठादाराच्या अनेक कींपैकी कशी निवड करावी. स्वयंचलित सध्याचे रोटेशन कायम ठेवते; सर्वात कमी शिल्लक निरीक्षण केलेल्या कोट्यानुसार की क्रमवारीत लावते आणि सर्वाधिक शिल्लक असलेली की आधी वापरून पाहते. आळीपाळीने की एकामागून एक वापरते, प्रत्येकीला एक विनंती.",
     "cooldownCeiling": "सर्वाधिक स्वयंचलित कूलडाउन",
     "cooldownCeilingHint": "राउटरचे स्वतःचे अंदाज अपयशी की आणि मॉडेल जोडीला किती वेळ बाजूला ठेवू शकतात हे मर्यादित करते. शिडी सहसा २ मिनिटे, १० मिनिटे, १ तास, २४ तास अशी वाढते, आणि क्रेडिट किंवा स्तर त्रुटी एक दिवस बाजूला ठेवतात. प्रदात्याने सांगितलेला पुनर्प्रयत्न वेळ कधीही कमी केला जात नाही.",
     "cooldownCeilingDefault": "डीफॉल्ट (२४ तासांपर्यंत)",
@@ -436,6 +453,7 @@
     "familyHaiku": "हायकू",
     "selectPlatform": "प्रदाता निवडा",
     "addKey": "की जोडा",
+    "addAnotherKey": "आणखी एक API की जोडा",
     "keyAdded": "की जोडली",
     "endpointKeysShareModels": "एकाच एंडपॉइंटच्या की त्याचे मॉडेल सामायिक करतात.",
     "export": "निर्यात करा",
@@ -488,6 +506,9 @@
     "customDisplayNameOptional": "पर्यायी",
     "customFamily": "कुटुंब",
     "customFamilyPlaceholder": "मॉडेल आयडीवर डीफॉल्ट",
+    "customEmbeddingInputType": "Input type",
+    "customEmbeddingInputTypeUnset": "Not specified",
+    "customEmbeddingInputTypeNone": "None (symmetric)",
     "customApiKey": "API की",
     "customCapabilities": "क्षमता",
     "addModel": "मॉडेल जोडा",
@@ -501,6 +522,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "System One एंडपॉइंटने POST <base URL>/systemone स्वीकारले पाहिजे, जसे llama.cpp, Ollama आणि LM Studio करतात.",
+    "customDecisionFormat": "फॉरमॅट",
     "addingCustom": "जोडत आहे...",
     "discoverModels": "मॉडेल आणा",
     "probeNow": "एंडपॉइंटची चाचणी करा",
@@ -560,6 +583,7 @@
     "lastWorkedHint": "शेवटचे कार्यरत: {when}",
     "lastWorkedNever": "अजून कोणतीही विनंती सेवाली नाही तपासणी उत्तीर्ण झाली नाही",
     "noAutoCheckHint": "हा प्रदाता स्वयंचलित की तपासणीला परवानगी देत नाही. पहिली विनंती पूर्ण केल्यानंतर की निरोगी होते.",
+    "noAutoCheckQuotaHint": "हा प्रदाता कोटा खर्च केल्याशिवाय की तपासू शकत नाही, त्यामुळे की तिची पहिली विनंती पूर्ण करेपर्यंत न तपासलेली राहते. कीमध्ये कोणतीही समस्या नाही.",
     "noModelsYetHint": "तुमच्या कॅटलॉगमध्ये अद्याप या प्रदात्याचे कोणतेही मॉडेल नाही, त्यामुळे पूर्ण करण्यासारखे काही नाही.",
     "proxyEnvHintBefore": "द्वारे देखील कॉन्फिगर करण्यायोग्य",
     "proxyEnvHintAfter": "पर्यावरण परिवर्तनशील (प्राधान्य घेते). अक्षम करण्यासाठी रिक्त सोडा. उदाहरणे:",
@@ -934,11 +958,21 @@
     "temperature": "तापमान",
     "topP": "Top P",
     "maxTokens": "कमाल टोकन",
+    "reasoningHeading": "तर्क",
+    "reasoningHelp": "उत्तर देण्यापूर्वी मॉडेल किती विचार करते. प्रत्येक मॉडेलसाठी जतन होते.",
+    "reasoningUnsupported": "फक्त समर्थित मॉडेलसाठी. प्रदात्याचे डीफॉल्ट लागू होते.",
+    "reasoningEffort": "प्रयत्न",
+    "reasoningOff": "बंद",
+    "reasoningLow": "कमी",
+    "reasoningMedium": "मध्यम",
+    "reasoningHigh": "जास्त",
+    "thinkingBudget": "विचार बजेट",
     "errorTitle": "विनंती अयशस्वी",
     "attach": "फाइल्स संलग्न करा",
     "addMenu": "Add files and tools",
     "attachTooMany": "तुम्ही प्रति संदेश जास्तीत जास्त {count} फाइल्स संलग्न करू शकता.",
     "attachTooLarge": "{name} खूप मोठी आहे. मर्यादा {max} आहे.",
+    "attachTextTooLarge": "{name} चा आकार {size} आहे. मजकूर फाइल्स प्रॉम्प्टमध्ये जातात, त्यामुळे एका संदेशात जास्तीत जास्त {max} मजकूर असू शकतो.",
     "attachUnsupported": "{name} समर्थित नाही. प्रतिमा (PNG, JPEG, WebP, GIF) किंवा मजकूर फाइल्स (TXT, MD, CSV, JSON, LOG) संलग्न करा.",
     "attachFailed": "{name} वाचता आले नाही.",
     "noVisionBadge": "प्रतिमा नाही",
@@ -998,7 +1032,8 @@
     "tokMax": "{tokens} टोक कमाल",
     "emptyTitle": "अद्याप कोणतेही एम्बेडिंग मॉडेल नाहीत",
     "emptyDesc": "तुम्ही एम्बेडिंगला सपोर्ट करणारी प्रदाता की जोडल्यानंतर एम्बेडिंग कुटुंबे येथे दिसतात.",
-    "dragToReorder": "प्रदाता पुनर्क्रमित करण्यासाठी ड्रॅग करा"
+    "dragToReorder": "प्रदाता पुनर्क्रमित करण्यासाठी ड्रॅग करा",
+    "inputTypeTitle": "Asymmetric embedding model: this side of the vector space is sent as input_type."
   },
   "fusion": {
     "title": "फ्यूजन",
@@ -1233,7 +1268,9 @@
       "hermes": "Nous Research चा स्वतःत सुधारणा करणारा एजंट, कायमस्वरूपी मेमरी आणि कौशल्यांसह, टर्मिनलमध्ये किंवा चॅट अ‍ॅप्सवर.",
       "pi": "एक किमान टर्मिनल एजंट, जो तुम्ही तुमच्या स्वतःच्या एक्सटेन्शन, कौशल्ये आणि प्रॉम्प्ट टेम्पलेट्सने घडवता.",
       "reasonix": "DeepSeek साठी बनवलेला टर्मिनल कोडिंग एजंट, प्रीफिक्स कॅशिंगभोवती रचलेला जेणेकरून दीर्घ सेशनही स्वस्त राहतील.",
-      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry."
+      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
+      "zero": "कायमस्वरूपी सत्रे, परवानग्या आणि कोणत्याही OpenAI-सुसंगत प्रदात्यासह स्थानिक टर्मिनल कोडिंग एजंट.",
+      "dyad": "ओपन-सोर्स डेस्कटॉप अॅप बिल्डर; /v1 URL सह हा गेटवे कस्टम प्रोव्हायडर म्हणून जोडा."
     }
   },
   "update": {
@@ -1373,5 +1410,20 @@
     "tryConfidence": "{value}% खात्री",
     "tryServedBy": "{model} · {latency} ms",
     "exampleTitle": "उदाहरण विनंती"
+  },
+  "pausedKeys": {
+    "oneWithTime": "मोफत मर्यादेमुळे 1 की थांबली आहे. ती {time} वाजता परत सुरू होईल.",
+    "manyWithTime": "मोफत मर्यादेमुळे {count} की थांबल्या आहेत. त्या {time} वाजता परत सुरू होतील.",
+    "manyFirstWithTime": "मोफत मर्यादेमुळे {count} की थांबल्या आहेत. पहिली की {time} वाजता परत सुरू होईल.",
+    "oneNoTime": "मोफत मर्यादेमुळे 1 की थांबली आहे. ती आपोआप परत सुरू होईल.",
+    "manyNoTime": "मोफत मर्यादेमुळे {count} की थांबल्या आहेत. त्या आपोआप परत सुरू होतील.",
+    "allNoCountWithTime": "मोफत मर्यादेमुळे तुमच्या की थांबल्या आहेत. पहिली की {time} वाजता परत सुरू होईल.",
+    "allNoCount": "मोफत मर्यादेमुळे तुमच्या की थांबल्या आहेत. त्या आपोआप परत सुरू होतील.",
+    "addMoreProviders": "अधिक प्रदाते जोडा",
+    "moreProvidersHint": "अधिक प्रदाते म्हणजे कमी थांबे.",
+    "tryAdding": "चांगले मोफत पर्याय:",
+    "keyPausedUntil": "{time} पर्यंत थांबले",
+    "keyPaused": "मोफत मर्यादेमुळे थांबले",
+    "groupPaused": "{count} थांबल्या"
   }
 }

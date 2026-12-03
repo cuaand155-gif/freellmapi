@@ -31,6 +31,7 @@ const LIB = path.resolve(here, '../../lib');
 // is a module being declared not-pure, which is a decision worth making out
 // loud in a diff.
 const PURE_MODULES = [
+  'block-cause.ts',
   'budget.ts',
   // Shared by the provider, media and embeddings request paths (#1331).
   'credential.ts',
@@ -45,14 +46,22 @@ const PURE_MODULES = [
   'retry-hint.ts',
   // Search platform list; the provider list, keys route and search service import it.
   'search-platforms.ts',
+  // Shared by chat discovery, provider guards and the specialist adapters.
+  'specialist-ids.ts',
   // SSE keep-alive helper (#1642); env is injected, the response is a callback.
   'stream-keepalive.ts',
   'structured-output.ts',
   'tool-args.ts',
+  // Streaming tool_call delta accumulation (#2149); pure state machine over
+  // the deltas it is fed.
+  'tool-call-accumulator.ts',
   'tool-call-rescue.ts',
   // Type-only imports today; listed so they stay that way.
   'client-classifier.ts',
   'content.ts',
+  // Imported by the Google adapter and by reasoning-control.ts; a value
+  // import here would recreate the cycle the module exists to avoid.
+  'gemini-thinking.ts',
   'think-tags.ts',
 ];
 

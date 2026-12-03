@@ -60,7 +60,16 @@
     "emailChanged": "Sähköposti vaihdettu.",
     "passwordReset": "Salasana palautettu. Kirjaudu sisään.",
     "resetCodeDockerHint": "Onko käytössä Docker? Koodi on kontin lokissa: docker logs <container>.",
-    "desktopSessionFailed": "Hallintapaneeli ei voinut kirjautua paikalliselle palvelimelle. Sulje FreeLLMAPI ja avaa se uudelleen."
+    "desktopSessionFailed": "Hallintapaneeli ei voinut kirjautua paikalliselle palvelimelle. Sulje FreeLLMAPI ja avaa se uudelleen.",
+    "signInWithSso": "Sign in with {provider}",
+    "orContinueWithPassword": "or continue with email",
+    "reverifyWithSso": "Re-verify with {provider}",
+    "oidcReauthHint": "Confirm your identity with {provider} to access plaintext keys.",
+    "oidcReauthSuccess": "Identity verified for the next 5 minutes.",
+    "oidcErrorNotAllowed": "Your account is not permitted to sign in to this dashboard.",
+    "oidcErrorUnverifiedEmail": "Your identity provider must verify your email address before signing in.",
+    "oidcErrorNoAccount": "No matching account exists and automatic account creation is disabled.",
+    "oidcErrorFailed": "Single sign-on failed. Please try again."
   },
   "common": {
     "save": "Tallenna",
@@ -171,7 +180,14 @@
     "updateNow": "Päivitä nyt",
     "updatingContainer": "Ladataan uutta imagea ja käynnistetään uudelleen. Sivu latautuu uudelleen, kun FreeLLMAPI palaa.",
     "updateNowFailed": "Päivittäjä ei hyväksynyt pyyntöä. Tarkista, että watchtower-kontti on käynnissä.",
-    "updateNowTimeout": "FreeLLMAPI ei ole käynnistynyt uudelleen 5 minuutissa. Tarkista watchtower-kontin lokit."
+    "updateNowTimeout": "FreeLLMAPI ei ole käynnistynyt uudelleen 5 minuutissa. Tarkista watchtower-kontin lokit.",
+    "injectSystemDate": "System date in prompt",
+    "injectSystemDateHelp": "Prepend today’s UTC date (YYYY-MM-DD) to the system prompt so models query web search for current information. Skipped if the caller already includes a date. Off or Web search is recommended to preserve prompt caching.",
+    "injectSystemDateOff": "Off",
+    "injectSystemDateWebSearch": "Web search",
+    "injectSystemDateAlways": "Always",
+    "readyOnlyModels": "Näytä vain mallit, jotka voivat toimia nyt",
+    "readyOnlyModelsHelp": "Mallilistan lataavat sovellukset, kuten Open WebUI, näkevät vain mallit, jotka voivat ottaa pyynnön vastaan juuri nyt. Malli näkyy taas heti, kun se on mahdollista. Sovellus voi yhä pyytää koko listan."
   },
   "models": {
     "title": "Mallit",
@@ -301,7 +317,8 @@
     "keySelection": "Avaimen valinta",
     "keySelectionAuto": "Automaattinen",
     "keySelectionLeastRemaining": "Vähiten jäljellä",
-    "keySelectionHint": "Miten valitaan saman palveluntarjoajan useista avaimista. Automaattinen säilyttää nykyisen kierron; Vähiten jäljellä järjestää avaimet havaitun kiintiön mukaan ja kokeilee ensin sitä, jolla on eniten jäljellä.",
+    "keySelectionRoundRobin": "Vuorotellen",
+    "keySelectionHint": "Miten valitaan saman palveluntarjoajan useista avaimista. Automaattinen säilyttää nykyisen kierron; Vähiten jäljellä järjestää avaimet havaitun kiintiön mukaan ja kokeilee ensin sitä, jolla on eniten jäljellä. Vuorotellen käyttää avaimia vuorollaan, yksi pyyntö kullekin.",
     "cooldownCeiling": "Pisin automaattinen jäähdytys",
     "cooldownCeilingHint": "Rajoittaa, kuinka pitkään reitittimen omat arviot voivat hyllyttää epäonnistuvan avain- ja malliparin. Portaat nousevat yleensä 2 min, 10 min, 1 h, 24 h, ja saldo- tai tasovirheet hyllyttävät päiväksi. Palveluntarjoajan ilmoittamia uudelleenyritysaikoja ei koskaan lyhennetä.",
     "cooldownCeilingDefault": "Oletus (enintään 24 h)",
@@ -436,6 +453,7 @@
     "familyHaiku": "Haiku",
     "selectPlatform": "Valitse palveluntarjoaja",
     "addKey": "Lisää avain",
+    "addAnotherKey": "Lisää toinen API-avain",
     "keyAdded": "Avain lisätty",
     "endpointKeysShareModels": "Saman päätepisteen avaimet jakavat sen mallit.",
     "export": "Vienti",
@@ -488,6 +506,9 @@
     "customDisplayNameOptional": "Valinnainen",
     "customFamily": "Perhe",
     "customFamilyPlaceholder": "Oletukset malli-ID:hen",
+    "customEmbeddingInputType": "Input type",
+    "customEmbeddingInputTypeUnset": "Not specified",
+    "customEmbeddingInputTypeNone": "None (symmetric)",
     "customApiKey": "API avain",
     "customCapabilities": "Kyvykkyydet",
     "addModel": "Lisää malli",
@@ -501,6 +522,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "System One -päätepisteiden on hyväksyttävä POST <base URL>/systemone, kuten llama.cpp, Ollama ja LM Studio tekevät.",
+    "customDecisionFormat": "Muoto",
     "addingCustom": "Lisään...",
     "discoverModels": "Hae mallit",
     "probeNow": "Testaa päätepiste",
@@ -560,6 +583,7 @@
     "lastWorkedHint": "Viimeksi toiminnassa: {when}",
     "lastWorkedNever": "Ei ole vielä palvellut pyyntöjä eikä läpäissyt tarkistusta",
     "noAutoCheckHint": "Tämä palveluntarjoaja ei salli avainten automaattisia tarkistuksia. Avain muuttuu terveeksi, kun se on palvellut ensimmäisen pyyntönsä.",
+    "noAutoCheckQuotaHint": "Tämä palveluntarjoaja ei voi tarkistaa avainta kuluttamatta kiintiötä, joten avain pysyy tarkistamattomana, kunnes se palvelee ensimmäisen pyyntönsä. Avaimessa ei ole mitään vikaa.",
     "noModelsYetHint": "Katalogissasi ei ole vielä tämän palveluntarjoajan malleja, joten sillä ei ole mitään palveltavaa.",
     "proxyEnvHintBefore": "Myös konfiguroitavissa",
     "proxyEnvHintAfter": "ympäristömuuttuja (etenee etusijalla). Jätä tyhjä ruutu pois käytöstä varten. Esimerkkejä:",
@@ -934,11 +958,21 @@
     "temperature": "Lämpötila",
     "topP": "Top P",
     "maxTokens": "Tokenien enimmäismäärä",
+    "reasoningHeading": "Päättely",
+    "reasoningHelp": "Kuinka paljon malli miettii ennen vastausta. Tallennetaan malleittain.",
+    "reasoningUnsupported": "Vain tuetuille malleille. Palveluntarjoajan oletus on käytössä.",
+    "reasoningEffort": "Panostus",
+    "reasoningOff": "Pois",
+    "reasoningLow": "Matala",
+    "reasoningMedium": "Keskitaso",
+    "reasoningHigh": "Korkea",
+    "thinkingBudget": "Ajattelubudjetti",
     "errorTitle": "Pyyntö epäonnistui",
     "attach": "Liitä tiedostoja",
     "addMenu": "Add files and tools",
     "attachTooMany": "Voit liittää enintään {count} tiedostoa viestiä kohden.",
     "attachTooLarge": "{name} on liian suuri. Raja on {max}.",
+    "attachTextTooLarge": "{name} on kooltaan {size}. Tekstitiedostot lisätään kehotteeseen, joten viestissä voi olla enintään {max} tekstiä.",
     "attachUnsupported": "{name} ei ole tuettu. Liitä kuvia (PNG, JPEG, WebP, GIF) tai tekstitiedostoja (TXT, MD, CSV, JSON, LOG).",
     "attachFailed": "Tiedostoa {name} ei voitu lukea.",
     "noVisionBadge": "Ei kuvia",
@@ -998,7 +1032,8 @@
     "tokMax": "{tokens} tok max",
     "emptyTitle": "Ei vielä upotusmalleja",
     "emptyDesc": "Upotusperheet näkyvät tässä, kun lisäät palveluntarjoajan avaimen, joka tukee upotuksia.",
-    "dragToReorder": "Drag reorder-palveluntarjoajalle"
+    "dragToReorder": "Drag reorder-palveluntarjoajalle",
+    "inputTypeTitle": "Asymmetric embedding model: this side of the vector space is sent as input_type."
   },
   "fusion": {
     "title": "Fuusio",
@@ -1233,7 +1268,9 @@
       "hermes": "Nous Research -yhtiön itseään kehittävä agentti, jolla on pysyvä muisti ja taitoja, terminaalissa tai chat-sovelluksissa.",
       "pi": "Minimalistinen terminaaliagentti, jota muokkaat omilla laajennuksilla, taidoilla ja kehotepohjilla.",
       "reasonix": "DeepSeekille rakennettu päätteen koodausagentti, joka nojaa etuliitevälimuistiin, jotta pitkät istunnot pysyvät edullisina.",
-      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry."
+      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
+      "zero": "Paikallinen päätteen koodausagentti pysyvillä istunnoilla, käyttöoikeuksilla ja tuella mille tahansa OpenAI-yhteensopivalle palveluntarjoajalle.",
+      "dyad": "Avoimen lähdekoodin työpöytäsovellusten rakentaja; lisää tämä yhdyskäytävä mukautetuksi palveluntarjoajaksi /v1-osoitteella."
     }
   },
   "update": {
@@ -1373,5 +1410,20 @@
     "tryConfidence": "{value} % varma",
     "tryServedBy": "{model} · {latency} ms",
     "exampleTitle": "Esimerkkipyyntö"
+  },
+  "pausedKeys": {
+    "oneWithTime": "1 avain on tauolla ilmaisen kiintiön vuoksi. Se palaa klo {time}.",
+    "manyWithTime": "{count} avainta on tauolla ilmaisen kiintiön vuoksi. Ne palaavat klo {time}.",
+    "manyFirstWithTime": "{count} avainta on tauolla ilmaisen kiintiön vuoksi. Ensimmäinen palaa klo {time}.",
+    "oneNoTime": "1 avain on tauolla ilmaisen kiintiön vuoksi. Se palaa automaattisesti.",
+    "manyNoTime": "{count} avainta on tauolla ilmaisen kiintiön vuoksi. Ne palaavat automaattisesti.",
+    "allNoCountWithTime": "Avaimesi ovat tauolla ilmaisen kiintiön vuoksi. Ensimmäinen palaa klo {time}.",
+    "allNoCount": "Avaimesi ovat tauolla ilmaisen kiintiön vuoksi. Ne palaavat automaattisesti.",
+    "addMoreProviders": "Lisää palveluntarjoajia",
+    "moreProvidersHint": "Enemmän tarjoajia tarkoittaa vähemmän taukoja.",
+    "tryAdding": "Hyviä ilmaisia vaihtoehtoja:",
+    "keyPausedUntil": "Tauolla klo {time} asti",
+    "keyPaused": "Tauolla kiintiön vuoksi",
+    "groupPaused": "{count} tauolla"
   }
 }

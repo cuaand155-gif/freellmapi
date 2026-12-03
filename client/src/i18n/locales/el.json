@@ -60,7 +60,16 @@
     "emailChanged": "Το e-mail άλλαξε.",
     "passwordReset": "Ο κωδικός επαναφέρθηκε. Συνδεθείτε.",
     "resetCodeDockerHint": "Εκτελείται σε Docker; Ο κωδικός βρίσκεται στο αρχείο καταγραφής του container: docker logs <container>.",
-    "desktopSessionFailed": "Ο πίνακας ελέγχου δεν μπόρεσε να συνδεθεί στον τοπικό διακομιστή. Κλείστε το FreeLLMAPI και ανοίξτε το ξανά."
+    "desktopSessionFailed": "Ο πίνακας ελέγχου δεν μπόρεσε να συνδεθεί στον τοπικό διακομιστή. Κλείστε το FreeLLMAPI και ανοίξτε το ξανά.",
+    "signInWithSso": "Sign in with {provider}",
+    "orContinueWithPassword": "or continue with email",
+    "reverifyWithSso": "Re-verify with {provider}",
+    "oidcReauthHint": "Confirm your identity with {provider} to access plaintext keys.",
+    "oidcReauthSuccess": "Identity verified for the next 5 minutes.",
+    "oidcErrorNotAllowed": "Your account is not permitted to sign in to this dashboard.",
+    "oidcErrorUnverifiedEmail": "Your identity provider must verify your email address before signing in.",
+    "oidcErrorNoAccount": "No matching account exists and automatic account creation is disabled.",
+    "oidcErrorFailed": "Single sign-on failed. Please try again."
   },
   "common": {
     "save": "Αποθήκευση",
@@ -171,7 +180,14 @@
     "updateNow": "Ενημέρωση τώρα",
     "updatingContainer": "Λήψη της νέας εικόνας και επανεκκίνηση. Η σελίδα θα φορτωθεί ξανά όταν επιστρέψει το FreeLLMAPI.",
     "updateNowFailed": "Το πρόγραμμα ενημέρωσης δεν δέχτηκε το αίτημα. Ελέγξτε ότι εκτελείται το κοντέινερ watchtower.",
-    "updateNowTimeout": "Το FreeLLMAPI δεν έχει επανεκκινηθεί μετά από 5 λεπτά. Ελέγξτε τα αρχεία καταγραφής του κοντέινερ watchtower."
+    "updateNowTimeout": "Το FreeLLMAPI δεν έχει επανεκκινηθεί μετά από 5 λεπτά. Ελέγξτε τα αρχεία καταγραφής του κοντέινερ watchtower.",
+    "injectSystemDate": "System date in prompt",
+    "injectSystemDateHelp": "Prepend today’s UTC date (YYYY-MM-DD) to the system prompt so models query web search for current information. Skipped if the caller already includes a date. Off or Web search is recommended to preserve prompt caching.",
+    "injectSystemDateOff": "Off",
+    "injectSystemDateWebSearch": "Web search",
+    "injectSystemDateAlways": "Always",
+    "readyOnlyModels": "Εμφάνιση μόνο μοντέλων που μπορούν να λειτουργήσουν τώρα",
+    "readyOnlyModelsHelp": "Οι εφαρμογές που φορτώνουν τη λίστα μοντέλων, όπως το Open WebUI, βλέπουν μόνο μοντέλα που μπορούν να δεχτούν αίτημα αυτή τη στιγμή. Ένα μοντέλο εμφανίζεται ξανά μόλις μπορεί. Μια εφαρμογή μπορεί ακόμη να ζητήσει την πλήρη λίστα."
   },
   "models": {
     "title": "Μοντέλα",
@@ -301,7 +317,8 @@
     "keySelection": "Επιλογή κλειδιού",
     "keySelectionAuto": "Αυτόματα",
     "keySelectionLeastRemaining": "Λιγότερο υπόλοιπο",
-    "keySelectionHint": "Πώς γίνεται η επιλογή ανάμεσα σε πολλά κλειδιά του ίδιου παρόχου. Το Αυτόματα διατηρεί την τρέχουσα εναλλαγή· το Λιγότερο υπόλοιπο ταξινομεί τα κλειδιά με βάση το παρατηρούμενο όριο και δοκιμάζει πρώτα εκείνο με το μεγαλύτερο υπόλοιπο.",
+    "keySelectionRoundRobin": "Εκ περιτροπής",
+    "keySelectionHint": "Πώς γίνεται η επιλογή ανάμεσα σε πολλά κλειδιά του ίδιου παρόχου. Το Αυτόματα διατηρεί την τρέχουσα εναλλαγή· το Λιγότερο υπόλοιπο ταξινομεί τα κλειδιά με βάση το παρατηρούμενο όριο και δοκιμάζει πρώτα εκείνο με το μεγαλύτερο υπόλοιπο. Το Εκ περιτροπής χρησιμοποιεί τα κλειδιά με τη σειρά, ένα αίτημα το καθένα.",
     "cooldownCeiling": "Μέγιστη αυτόματη ψύξη",
     "cooldownCeilingHint": "Περιορίζει πόσο καιρό οι εικασίες του δρομολογητή μπορούν να αποκλείουν ένα ζεύγος κλειδιού και μοντέλου που αποτυγχάνει. Η κλίμακα συνήθως ανεβαίνει 2 λεπτά, 10 λεπτά, 1 ώρα, 24 ώρες, και τα σφάλματα πίστωσης ή βαθμίδας αποκλείουν για μία ημέρα. Οι χρόνοι επανάληψης που δηλώνει ο πάροχος δεν συντομεύονται ποτέ.",
     "cooldownCeilingDefault": "Προεπιλογή (έως 24 ώρες)",
@@ -436,6 +453,7 @@
     "familyHaiku": "Χαϊκού",
     "selectPlatform": "Επιλέξτε έναν πάροχο",
     "addKey": "Προσθήκη κλειδιού",
+    "addAnotherKey": "Προσθήκη άλλου κλειδιού API",
     "keyAdded": "Προστέθηκε κλειδί",
     "endpointKeysShareModels": "Τα κλειδιά του ίδιου endpoint μοιράζονται τα μοντέλα του.",
     "export": "Εξαγωγή",
@@ -488,6 +506,9 @@
     "customDisplayNameOptional": "προαιρετικός",
     "customFamily": "Οικογένεια",
     "customFamilyPlaceholder": "Προεπιλογή σε αναγνωριστικό μοντέλου",
+    "customEmbeddingInputType": "Input type",
+    "customEmbeddingInputTypeUnset": "Not specified",
+    "customEmbeddingInputTypeNone": "None (symmetric)",
     "customApiKey": "API κλειδί",
     "customCapabilities": "Δυνατότητες",
     "addModel": "Προσθήκη μοντέλου",
@@ -501,6 +522,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "Τα endpoints System One πρέπει να δέχονται POST <base URL>/systemone, όπως τα llama.cpp, Ollama και LM Studio.",
+    "customDecisionFormat": "Μορφή",
     "addingCustom": "Προσθέτοντας...",
     "discoverModels": "Λήψη μοντέλων",
     "probeNow": "Δοκιμή του endpoint",
@@ -560,6 +583,7 @@
     "lastWorkedHint": "Τελευταία λειτουργία: {when}",
     "lastWorkedNever": "Δεν έχει εξυπηρετήσει ακόμη κανένα αίτημα ούτε περάσει έλεγχο",
     "noAutoCheckHint": "Αυτός ο πάροχος δεν επιτρέπει αυτόματους ελέγχους κλειδιών. Το κλειδί γίνεται υγιές αφού εξυπηρετήσει το πρώτο του αίτημα.",
+    "noAutoCheckQuotaHint": "Αυτός ο πάροχος δεν μπορεί να ελέγξει ένα κλειδί χωρίς να καταναλώσει όριο χρήσης, οπότε το κλειδί παραμένει μη ελεγμένο μέχρι να εξυπηρετήσει το πρώτο του αίτημα. Δεν υπάρχει κανένα πρόβλημα με το κλειδί.",
     "noModelsYetHint": "Ο κατάλογός σας δεν έχει ακόμη μοντέλα από αυτόν τον πάροχο, οπότε δεν υπάρχει τίποτα να εξυπηρετήσει.",
     "proxyEnvHintBefore": "Μπορεί επίσης να διαμορφωθεί μέσω του",
     "proxyEnvHintAfter": "περιβάλλον μεταβλητή (έχει προτεραιότητα). Αφήστε κενό για απενεργοποίηση. Παραδείγματα:",
@@ -934,11 +958,21 @@
     "temperature": "Θερμοκρασία",
     "topP": "Top P",
     "maxTokens": "Μέγιστα διακριτικά",
+    "reasoningHeading": "Συλλογισμός",
+    "reasoningHelp": "Πόσο σκέφτεται το μοντέλο πριν απαντήσει. Αποθηκεύεται ανά μοντέλο.",
+    "reasoningUnsupported": "Μόνο για υποστηριζόμενα μοντέλα. Ισχύει η προεπιλογή του παρόχου.",
+    "reasoningEffort": "Προσπάθεια",
+    "reasoningOff": "Ανενεργό",
+    "reasoningLow": "Χαμηλή",
+    "reasoningMedium": "Μεσαία",
+    "reasoningHigh": "Υψηλή",
+    "thinkingBudget": "Προϋπολογισμός σκέψης",
     "errorTitle": "Το αίτημα απέτυχε",
     "attach": "Επισύναψη αρχείων",
     "addMenu": "Add files and tools",
     "attachTooMany": "Μπορείτε να επισυνάψετε έως {count} αρχεία ανά μήνυμα.",
     "attachTooLarge": "Το {name} είναι πολύ μεγάλο. Το όριο είναι {max}.",
+    "attachTextTooLarge": "Το {name} έχει μέγεθος {size}. Τα αρχεία κειμένου μπαίνουν στο prompt, οπότε ένα μήνυμα χωράει έως {max} κειμένου.",
     "attachUnsupported": "Το {name} δεν υποστηρίζεται. Επισυνάψτε εικόνες (PNG, JPEG, WebP, GIF) ή αρχεία κειμένου (TXT, MD, CSV, JSON, LOG).",
     "attachFailed": "Δεν ήταν δυνατή η ανάγνωση του {name}.",
     "noVisionBadge": "Χωρίς εικόνες",
@@ -998,7 +1032,8 @@
     "tokMax": "{tokens} tok max",
     "emptyTitle": "Δεν υπάρχουν ακόμη μοντέλα ενσωμάτωσης",
     "emptyDesc": "Οι οικογένειες ενσωμάτωσης εμφανίζονται εδώ μόλις προσθέσετε ένα κλειδί υπηρεσίας παροχής που υποστηρίζει ενσωματώσεις.",
-    "dragToReorder": "Σύρετε για να αλλάξετε τη σειρά του παρόχου"
+    "dragToReorder": "Σύρετε για να αλλάξετε τη σειρά του παρόχου",
+    "inputTypeTitle": "Asymmetric embedding model: this side of the vector space is sent as input_type."
   },
   "fusion": {
     "title": "Σύντηξη",
@@ -1233,7 +1268,9 @@
       "hermes": "Ο αυτοβελτιούμενος πράκτορας της Nous Research με μόνιμη μνήμη και δεξιότητες, στο τερματικό ή σε εφαρμογές συνομιλίας.",
       "pi": "Ένας μινιμαλιστικός πράκτορας τερματικού που διαμορφώνετε με δικές σας επεκτάσεις, δεξιότητες και πρότυπα προτροπών.",
       "reasonix": "Πράκτορας προγραμματισμού για το τερματικό, φτιαγμένος για το DeepSeek γύρω από την προσωρινή αποθήκευση προθεμάτων, ώστε οι μεγάλες συνεδρίες να μένουν φθηνές.",
-      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry."
+      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
+      "zero": "Ένας τοπικός πράκτορας προγραμματισμού τερματικού με μόνιμες συνεδρίες, δικαιώματα και κάθε πάροχο συμβατό με OpenAI.",
+      "dyad": "Εφαρμογή ανοιχτού κώδικα για τη δημιουργία εφαρμογών στην επιφάνεια εργασίας· προσθέστε αυτή την πύλη ως προσαρμοσμένο πάροχο με τη διεύθυνση /v1."
     }
   },
   "update": {
@@ -1373,5 +1410,20 @@
     "tryConfidence": "Βεβαιότητα {value}%",
     "tryServedBy": "{model} · {latency} ms",
     "exampleTitle": "Παράδειγμα αιτήματος"
+  },
+  "pausedKeys": {
+    "oneWithTime": "1 κλειδί είναι σε παύση λόγω δωρεάν ορίων. Επιστρέφει στις {time}.",
+    "manyWithTime": "{count} κλειδιά είναι σε παύση λόγω δωρεάν ορίων. Επιστρέφουν στις {time}.",
+    "manyFirstWithTime": "{count} κλειδιά είναι σε παύση λόγω δωρεάν ορίων. Το πρώτο επιστρέφει στις {time}.",
+    "oneNoTime": "1 κλειδί είναι σε παύση λόγω δωρεάν ορίων. Θα επιστρέψει αυτόματα.",
+    "manyNoTime": "{count} κλειδιά είναι σε παύση λόγω δωρεάν ορίων. Θα επιστρέψουν αυτόματα.",
+    "allNoCountWithTime": "Τα κλειδιά σας είναι σε παύση λόγω δωρεάν ορίων. Το πρώτο επιστρέφει στις {time}.",
+    "allNoCount": "Τα κλειδιά σας είναι σε παύση λόγω δωρεάν ορίων. Θα επιστρέψουν αυτόματα.",
+    "addMoreProviders": "Προσθήκη περισσότερων παρόχων",
+    "moreProvidersHint": "Περισσότεροι πάροχοι σημαίνουν λιγότερες παύσεις.",
+    "tryAdding": "Καλές δωρεάν επιλογές:",
+    "keyPausedUntil": "Σε παύση έως {time}",
+    "keyPaused": "Σε παύση (δωρεάν όρια)",
+    "groupPaused": "{count} σε παύση"
   }
 }

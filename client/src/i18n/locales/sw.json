@@ -60,7 +60,16 @@
     "emailChanged": "Barua pepe imebadilishwa.",
     "passwordReset": "Nenosiri limewekwa upya. Tafadhali ingia.",
     "resetCodeDockerHint": "Unatumia Docker? Msimbo uko kwenye kumbukumbu ya kontena: docker logs <container>.",
-    "desktopSessionFailed": "Dashibodi haikuweza kuingia kwenye seva ya ndani. Funga FreeLLMAPI kisha uifungue tena."
+    "desktopSessionFailed": "Dashibodi haikuweza kuingia kwenye seva ya ndani. Funga FreeLLMAPI kisha uifungue tena.",
+    "signInWithSso": "Sign in with {provider}",
+    "orContinueWithPassword": "or continue with email",
+    "reverifyWithSso": "Re-verify with {provider}",
+    "oidcReauthHint": "Confirm your identity with {provider} to access plaintext keys.",
+    "oidcReauthSuccess": "Identity verified for the next 5 minutes.",
+    "oidcErrorNotAllowed": "Your account is not permitted to sign in to this dashboard.",
+    "oidcErrorUnverifiedEmail": "Your identity provider must verify your email address before signing in.",
+    "oidcErrorNoAccount": "No matching account exists and automatic account creation is disabled.",
+    "oidcErrorFailed": "Single sign-on failed. Please try again."
   },
   "common": {
     "save": "Hifadhi",
@@ -171,7 +180,14 @@
     "updateNow": "Sasisha sasa",
     "updatingContainer": "Inavuta picha mpya na kuanza upya. Ukurasa huu utapakia upya FreeLLMAPI itakaporudi.",
     "updateNowFailed": "Kisasishaji hakikukubali ombi. Hakikisha kontena la watchtower linafanya kazi.",
-    "updateNowTimeout": "FreeLLMAPI haijaanza upya baada ya dakika 5. Angalia kumbukumbu za kontena la watchtower."
+    "updateNowTimeout": "FreeLLMAPI haijaanza upya baada ya dakika 5. Angalia kumbukumbu za kontena la watchtower.",
+    "injectSystemDate": "System date in prompt",
+    "injectSystemDateHelp": "Prepend today’s UTC date (YYYY-MM-DD) to the system prompt so models query web search for current information. Skipped if the caller already includes a date. Off or Web search is recommended to preserve prompt caching.",
+    "injectSystemDateOff": "Off",
+    "injectSystemDateWebSearch": "Web search",
+    "injectSystemDateAlways": "Always",
+    "readyOnlyModels": "Onyesha tu miundo inayoweza kufanya kazi sasa",
+    "readyOnlyModelsHelp": "Programu zinazopakia orodha ya miundo, kama Open WebUI, zitaona tu miundo inayoweza kupokea ombi sasa hivi. Muundo utaonekana tena mara tu utakapoweza. Programu bado inaweza kuomba orodha kamili."
   },
   "models": {
     "title": "Mifano",
@@ -301,7 +317,8 @@
     "keySelection": "Uteuzi wa ufunguo",
     "keySelectionAuto": "Otomatiki",
     "keySelectionLeastRemaining": "Iliyobaki kidogo zaidi",
-    "keySelectionHint": "Jinsi ya kuchagua kati ya funguo kadhaa za mtoa huduma mmoja. Otomatiki huhifadhi mzunguko wa sasa; Iliyobaki kidogo zaidi hupanga funguo kwa kiasi kilichoonekana na hujaribu kwanza ile yenye kiasi kikubwa zaidi kilichobaki.",
+    "keySelectionRoundRobin": "Kwa zamu",
+    "keySelectionHint": "Jinsi ya kuchagua kati ya funguo kadhaa za mtoa huduma mmoja. Otomatiki huhifadhi mzunguko wa sasa; Iliyobaki kidogo zaidi hupanga funguo kwa kiasi kilichoonekana na hujaribu kwanza ile yenye kiasi kikubwa zaidi kilichobaki. Kwa zamu hutumia funguo moja baada ya nyingine, ombi moja kwa kila ufunguo.",
     "cooldownCeiling": "Kipindi kirefu zaidi cha kupoa kiotomatiki",
     "cooldownCeilingHint": "Huweka kikomo cha muda ambao makisio ya kipanga njia chenyewe yanaweza kuweka kando jozi ya ufunguo na modeli inayoshindwa. Ngazi kwa kawaida hupanda dakika 2, dakika 10, saa 1, saa 24, na makosa ya salio au daraja huweka kando kwa siku moja. Muda wa kujaribu tena uliotajwa na mtoa huduma haufupishwi kamwe.",
     "cooldownCeilingDefault": "Chaguo-msingi (hadi saa 24)",
@@ -436,6 +453,7 @@
     "familyHaiku": "Haiku",
     "selectPlatform": "Chagua mtoaji",
     "addKey": "Ongeza ufunguo",
+    "addAnotherKey": "Ongeza ufunguo mwingine wa API",
     "keyAdded": "Ufunguo umeongezwa",
     "endpointKeysShareModels": "Vitufe vya mwisho huo huo hushiriki modeli zake.",
     "export": "Hamisha",
@@ -488,6 +506,9 @@
     "customDisplayNameOptional": "hiari",
     "customFamily": "Familia",
     "customFamilyPlaceholder": "chaguo-msingi kwa kitambulisho cha mfano",
+    "customEmbeddingInputType": "Input type",
+    "customEmbeddingInputTypeUnset": "Not specified",
+    "customEmbeddingInputTypeNone": "None (symmetric)",
     "customApiKey": "Kitufe cha API",
     "customCapabilities": "Uwezo",
     "addModel": "Ongeza mfano",
@@ -501,6 +522,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "Ncha za System One lazima zikubali POST <base URL>/systemone, kama llama.cpp, Ollama na LM Studio zinavyofanya.",
+    "customDecisionFormat": "Muundo",
     "addingCustom": "Inaongeza...",
     "discoverModels": "Leta modeli",
     "probeNow": "Jaribu mwisho huu",
@@ -560,6 +583,7 @@
     "lastWorkedHint": "Ilifanya kazi mara ya mwisho: {when}",
     "lastWorkedNever": "Haijatumika kwa ombi wala kupitia ukaguzi bado",
     "noAutoCheckHint": "Mtoa huduma huyu haruhusu ukaguzi wa funguo wa kiotomatiki. Ufunguo unakuwa mzima baada ya kuhudumia ombi lake la kwanza.",
+    "noAutoCheckQuotaHint": "Mtoa huduma huyu hawezi kukagua ufunguo bila kutumia kiwango cha matumizi, kwa hivyo ufunguo unabaki bila kukaguliwa hadi utakapohudumia ombi lake la kwanza. Hakuna tatizo lolote kwenye ufunguo.",
     "noModelsYetHint": "Katalogi yako bado haina modeli kutoka kwa mtoa huduma huyu, kwa hivyo hakuna cha kuhudumia.",
     "proxyEnvHintBefore": "Pia inaweza kusanidiwa kupitia",
     "proxyEnvHintAfter": "kutofautisha kwa mazingira (huchukua nafasi ya kwanza). Acha wazi ili kuzima. Mifano:",
@@ -934,11 +958,21 @@
     "temperature": "Halijoto",
     "topP": "Top P",
     "maxTokens": "Kiwango cha juu cha ishara",
+    "reasoningHeading": "Kufikiri",
+    "reasoningHelp": "Kiasi ambacho modeli inafikiri kabla ya kujibu. Huhifadhiwa kwa kila modeli.",
+    "reasoningUnsupported": "Kwa modeli zinazotumika tu. Chaguomsingi la mtoa huduma linatumika.",
+    "reasoningEffort": "Juhudi",
+    "reasoningOff": "Imezimwa",
+    "reasoningLow": "Chini",
+    "reasoningMedium": "Wastani",
+    "reasoningHigh": "Juu",
+    "thinkingBudget": "Bajeti ya kufikiri",
     "errorTitle": "Ombi halijafaulu",
     "attach": "Ambatisha faili",
     "addMenu": "Add files and tools",
     "attachTooMany": "Unaweza kuambatisha hadi faili {count} kwa kila ujumbe.",
     "attachTooLarge": "{name} ni kubwa mno. Kikomo ni {max}.",
+    "attachTextTooLarge": "{name} ina ukubwa wa {size}. Faili za maandishi huingizwa kwenye kidokezo, kwa hivyo ujumbe mmoja unaweza kubeba hadi {max} ya maandishi.",
     "attachUnsupported": "{name} haitumiki. Ambatisha picha (PNG, JPEG, WebP, GIF) au faili za maandishi (TXT, MD, CSV, JSON, LOG).",
     "attachFailed": "Imeshindwa kusoma {name}.",
     "noVisionBadge": "Hakuna picha",
@@ -998,7 +1032,8 @@
     "tokMax": "{tokens} tok max",
     "emptyTitle": "Bado hakuna miundo ya kupachika",
     "emptyDesc": "Familia zinazopachika huonekana hapa pindi tu unapoongeza ufunguo wa mtoa huduma unaoauni upachikaji.",
-    "dragToReorder": "Buruta ili upange upya mtoa huduma"
+    "dragToReorder": "Buruta ili upange upya mtoa huduma",
+    "inputTypeTitle": "Asymmetric embedding model: this side of the vector space is sent as input_type."
   },
   "fusion": {
     "title": "Fusion",
@@ -1233,7 +1268,9 @@
       "hermes": "Wakala wa Nous Research anayejiboresha mwenyewe, mwenye kumbukumbu ya kudumu na ujuzi, kwenye terminal au kwenye programu za gumzo.",
       "pi": "Wakala mdogo wa terminal unaomuunda kwa viendelezi, ujuzi na violezo vya maagizo vyako mwenyewe.",
       "reasonix": "Wakala wa kuandika msimbo kwenye terminal aliyejengwa kwa ajili ya DeepSeek, kwa msingi wa prefix caching ili vipindi virefu vibaki nafuu.",
-      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry."
+      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
+      "zero": "Wakala wa uandishi wa msimbo kwenye terminal ya ndani yenye vipindi endelevu, ruhusa, na mtoa huduma yeyote anayelingana na OpenAI.",
+      "dyad": "Kiunda programu za kompyuta cha chanzo huria; ongeza lango hili kama mtoa huduma maalum kwa URL ya /v1."
     }
   },
   "update": {
@@ -1373,5 +1410,20 @@
     "tryConfidence": "Uhakika wa {value}%",
     "tryServedBy": "{model} · {latency} ms",
     "exampleTitle": "Mfano wa ombi"
+  },
+  "pausedKeys": {
+    "oneWithTime": "Ufunguo 1 umesimamishwa kwa sababu ya kikomo cha bure. Utarudi saa {time}.",
+    "manyWithTime": "Funguo {count} zimesimamishwa kwa sababu ya kikomo cha bure. Zitarudi saa {time}.",
+    "manyFirstWithTime": "Funguo {count} zimesimamishwa kwa sababu ya kikomo cha bure. Ya kwanza itarudi saa {time}.",
+    "oneNoTime": "Ufunguo 1 umesimamishwa kwa sababu ya kikomo cha bure. Utarudi wenyewe.",
+    "manyNoTime": "Funguo {count} zimesimamishwa kwa sababu ya kikomo cha bure. Zitarudi zenyewe.",
+    "allNoCountWithTime": "Funguo zako zimesimamishwa kwa sababu ya kikomo cha bure. Ya kwanza itarudi saa {time}.",
+    "allNoCount": "Funguo zako zimesimamishwa kwa sababu ya kikomo cha bure. Zitarudi zenyewe.",
+    "addMoreProviders": "Ongeza watoa huduma zaidi",
+    "moreProvidersHint": "Watoa huduma wengi humaanisha kusimama kidogo.",
+    "tryAdding": "Chaguo nzuri za bure:",
+    "keyPausedUntil": "Imesimama hadi {time}",
+    "keyPaused": "Imesimama kwa kikomo cha bure",
+    "groupPaused": "{count} zimesimama"
   }
 }

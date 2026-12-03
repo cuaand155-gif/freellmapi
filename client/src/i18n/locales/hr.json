@@ -60,7 +60,16 @@
     "emailChanged": "E-pošta je promijenjena.",
     "passwordReset": "Lozinka je poništena. Prijavite se.",
     "resetCodeDockerHint": "Koristite Docker? Kod se nalazi u zapisu kontejnera: docker logs <container>.",
-    "desktopSessionFailed": "Nadzorna ploča nije se uspjela prijaviti na lokalni poslužitelj. Zatvorite FreeLLMAPI i ponovno ga otvorite."
+    "desktopSessionFailed": "Nadzorna ploča nije se uspjela prijaviti na lokalni poslužitelj. Zatvorite FreeLLMAPI i ponovno ga otvorite.",
+    "signInWithSso": "Sign in with {provider}",
+    "orContinueWithPassword": "or continue with email",
+    "reverifyWithSso": "Re-verify with {provider}",
+    "oidcReauthHint": "Confirm your identity with {provider} to access plaintext keys.",
+    "oidcReauthSuccess": "Identity verified for the next 5 minutes.",
+    "oidcErrorNotAllowed": "Your account is not permitted to sign in to this dashboard.",
+    "oidcErrorUnverifiedEmail": "Your identity provider must verify your email address before signing in.",
+    "oidcErrorNoAccount": "No matching account exists and automatic account creation is disabled.",
+    "oidcErrorFailed": "Single sign-on failed. Please try again."
   },
   "common": {
     "save": "Spasi",
@@ -171,7 +180,14 @@
     "updateNow": "Ažuriraj sada",
     "updatingContainer": "Preuzimanje nove slike i ponovno pokretanje. Stranica će se ponovno učitati kad se FreeLLMAPI vrati.",
     "updateNowFailed": "Ažurirač nije prihvatio zahtjev. Provjerite radi li kontejner watchtower.",
-    "updateNowTimeout": "FreeLLMAPI se nije ponovno pokrenuo nakon 5 minuta. Provjerite zapise kontejnera watchtower."
+    "updateNowTimeout": "FreeLLMAPI se nije ponovno pokrenuo nakon 5 minuta. Provjerite zapise kontejnera watchtower.",
+    "injectSystemDate": "System date in prompt",
+    "injectSystemDateHelp": "Prepend today’s UTC date (YYYY-MM-DD) to the system prompt so models query web search for current information. Skipped if the caller already includes a date. Off or Web search is recommended to preserve prompt caching.",
+    "injectSystemDateOff": "Off",
+    "injectSystemDateWebSearch": "Web search",
+    "injectSystemDateAlways": "Always",
+    "readyOnlyModels": "Prikaži samo modele koji sada mogu raditi",
+    "readyOnlyModelsHelp": "Aplikacije koje učitavaju popis modela, poput Open WebUI-ja, vide samo modele koji upravo sada mogu primiti zahtjev. Model se ponovno prikazuje čim to bude moguće. Aplikacija i dalje može zatražiti cijeli popis."
   },
   "models": {
     "title": "Modeli",
@@ -301,7 +317,8 @@
     "keySelection": "Odabir ključa",
     "keySelectionAuto": "Automatski",
     "keySelectionLeastRemaining": "Najmanje preostalo",
-    "keySelectionHint": "Kako se bira između više ključeva istog pružatelja. Automatski zadržava trenutačnu rotaciju; Najmanje preostalo rangira ključeve prema opaženoj kvoti i prvo isprobava onaj kojemu je najviše preostalo.",
+    "keySelectionRoundRobin": "Redom",
+    "keySelectionHint": "Kako se bira između više ključeva istog pružatelja. Automatski zadržava trenutačnu rotaciju; Najmanje preostalo rangira ključeve prema opaženoj kvoti i prvo isprobava onaj kojemu je najviše preostalo. Redom koristi ključeve jedan za drugim, po jedan zahtjev svaki.",
     "cooldownCeiling": "Najdulje automatsko hlađenje",
     "cooldownCeilingHint": "Ograničava koliko dugo vlastite procjene usmjerivača smiju isključiti neuspješan par ključa i modela. Ljestvica obično raste 2 min, 10 min, 1 h, 24 h, a pogreške kredita ili razine isključuju na jedan dan. Vremena ponovnog pokušaja koja navede pružatelj nikad se ne skraćuju.",
     "cooldownCeilingDefault": "Zadano (do 24 h)",
@@ -436,6 +453,7 @@
     "familyHaiku": "Haiku",
     "selectPlatform": "Odaberite pružatelja usluga",
     "addKey": "Dodaj ključ",
+    "addAnotherKey": "Dodaj drugi API ključ",
     "keyAdded": "Ključ dodan",
     "endpointKeysShareModels": "Ključevi iste krajnje točke dijele njezine modele.",
     "export": "Izvoz",
@@ -488,6 +506,9 @@
     "customDisplayNameOptional": "opcionalno",
     "customFamily": "Obitelj",
     "customFamilyPlaceholder": "Zadano na ID modela",
+    "customEmbeddingInputType": "Input type",
+    "customEmbeddingInputTypeUnset": "Not specified",
+    "customEmbeddingInputTypeNone": "None (symmetric)",
     "customApiKey": "API ključ",
     "customCapabilities": "Mogućnosti",
     "addModel": "Dodaj model",
@@ -501,6 +522,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "System One krajnje točke moraju prihvaćati POST <base URL>/systemone, kao llama.cpp, Ollama i LM Studio.",
+    "customDecisionFormat": "Format",
     "addingCustom": "Dodajem...",
     "discoverModels": "Dohvati modele",
     "probeNow": "Testiraj krajnju točku",
@@ -560,6 +583,7 @@
     "lastWorkedHint": "Last worked: {when}",
     "lastWorkedNever": "Has not served a request or passed a check yet",
     "noAutoCheckHint": "Ovaj pružatelj ne dopušta automatske provjere ključeva. Ključ postaje ispravan nakon što posluži svoj prvi zahtjev.",
+    "noAutoCheckQuotaHint": "Ovaj pružatelj ne može provjeriti ključ bez trošenja kvote, pa ključ ostaje neprovjeren dok ne posluži svoj prvi zahtjev. S ključem je sve u redu.",
     "noModelsYetHint": "Vaš katalog još nema modele ovog pružatelja, pa nema što posluživati.",
     "proxyEnvHintBefore": "Također se može konfigurirati putem",
     "proxyEnvHintAfter": "varijable okoline (ima prednost). Ostavi prazno za isključivanje. Primjeri:",
@@ -934,11 +958,21 @@
     "temperature": "Temperatura",
     "topP": "Top P",
     "maxTokens": "Maks. tokena",
+    "reasoningHeading": "Rasuđivanje",
+    "reasoningHelp": "Koliko model razmišlja prije odgovora. Sprema se za svaki model.",
+    "reasoningUnsupported": "Samo za podržane modele. Vrijedi zadana postavka pružatelja.",
+    "reasoningEffort": "Trud",
+    "reasoningOff": "Isključeno",
+    "reasoningLow": "Nisko",
+    "reasoningMedium": "Srednje",
+    "reasoningHigh": "Visoko",
+    "thinkingBudget": "Proračun za razmišljanje",
     "errorTitle": "Zahtjev nije uspio",
     "attach": "Priloži datoteke",
     "addMenu": "Add files and tools",
     "attachTooMany": "Po poruci možete priložiti najviše {count} datoteka.",
     "attachTooLarge": "Datoteka {name} je prevelika. Ograničenje je {max}.",
+    "attachTextTooLarge": "{name} ima {size}. Tekstne datoteke idu u prompt, pa poruka može sadržavati najviše {max} teksta.",
     "attachUnsupported": "Datoteka {name} nije podržana. Priložite slike (PNG, JPEG, WebP, GIF) ili tekstualne datoteke (TXT, MD, CSV, JSON, LOG).",
     "attachFailed": "Nije moguće pročitati datoteku {name}.",
     "noVisionBadge": "Bez slika",
@@ -998,7 +1032,8 @@
     "tokMax": "{tokens} tok max",
     "emptyTitle": "Još nema modela ugradnje",
     "emptyDesc": "Ugrađene obitelji pojavljuju se ovdje nakon što dodate ključ pružatelja usluga koji podržava ugrađivanja.",
-    "dragToReorder": "Povuci za ponovno naručivanje pružatelja"
+    "dragToReorder": "Povuci za ponovno naručivanje pružatelja",
+    "inputTypeTitle": "Asymmetric embedding model: this side of the vector space is sent as input_type."
   },
   "fusion": {
     "title": "Fuzija",
@@ -1233,7 +1268,9 @@
       "hermes": "Samopoboljšavajući agent tvrtke Nous Research s trajnom memorijom i vještinama, u terminalu ili u chat aplikacijama.",
       "pi": "Minimalistički terminalski agent koji oblikujete vlastitim proširenjima, vještinama i predlošcima upita.",
       "reasonix": "Terminalski agent za programiranje izrađen za DeepSeek, oko predmemoriranja prefiksa, kako bi duge sesije ostale jeftine.",
-      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry."
+      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
+      "zero": "Lokalni terminalski agent za programiranje s trajnim sesijama, dozvolama i podrškom za svakog davatelja kompatibilnog s OpenAI-jem.",
+      "dyad": "Alat otvorenog koda za izradu desktop aplikacija; dodajte ovaj pristupnik kao prilagođenog pružatelja s URL-om /v1."
     }
   },
   "update": {
@@ -1373,5 +1410,20 @@
     "tryConfidence": "Sigurnost {value} %",
     "tryServedBy": "{model} · {latency} ms",
     "exampleTitle": "Primjer zahtjeva"
+  },
+  "pausedKeys": {
+    "oneWithTime": "1 ključ je pauziran zbog besplatnih ograničenja. Vraća se u {time}.",
+    "manyWithTime": "{count} ključeva je pauzirano zbog besplatnih ograničenja. Vraćaju se u {time}.",
+    "manyFirstWithTime": "{count} ključeva je pauzirano zbog besplatnih ograničenja. Prvi se vraća u {time}.",
+    "oneNoTime": "1 ključ je pauziran zbog besplatnih ograničenja. Vratit će se sam.",
+    "manyNoTime": "{count} ključeva je pauzirano zbog besplatnih ograničenja. Vratit će se sami.",
+    "allNoCountWithTime": "Vaši ključevi su pauzirani zbog besplatnih ograničenja. Prvi se vraća u {time}.",
+    "allNoCount": "Vaši ključevi su pauzirani zbog besplatnih ograničenja. Vratit će se sami.",
+    "addMoreProviders": "Dodaj više pružatelja",
+    "moreProvidersHint": "Više pružatelja znači manje pauza.",
+    "tryAdding": "Dobre besplatne opcije:",
+    "keyPausedUntil": "Pauzirano do {time}",
+    "keyPaused": "Pauzirano zbog ograničenja",
+    "groupPaused": "{count} pauzirano"
   }
 }

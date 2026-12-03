@@ -60,7 +60,16 @@
     "emailChanged": "Имејл је промењен.",
     "passwordReset": "Лозинка је ресетована. Пријавите се.",
     "resetCodeDockerHint": "Користите Docker? Код се налази у логу контејнера: docker logs <container>.",
-    "desktopSessionFailed": "Контролна табла није успела да се пријави на локални сервер. Затворите FreeLLMAPI и поново га отворите."
+    "desktopSessionFailed": "Контролна табла није успела да се пријави на локални сервер. Затворите FreeLLMAPI и поново га отворите.",
+    "signInWithSso": "Sign in with {provider}",
+    "orContinueWithPassword": "or continue with email",
+    "reverifyWithSso": "Re-verify with {provider}",
+    "oidcReauthHint": "Confirm your identity with {provider} to access plaintext keys.",
+    "oidcReauthSuccess": "Identity verified for the next 5 minutes.",
+    "oidcErrorNotAllowed": "Your account is not permitted to sign in to this dashboard.",
+    "oidcErrorUnverifiedEmail": "Your identity provider must verify your email address before signing in.",
+    "oidcErrorNoAccount": "No matching account exists and automatic account creation is disabled.",
+    "oidcErrorFailed": "Single sign-on failed. Please try again."
   },
   "common": {
     "save": "Сачувај",
@@ -171,7 +180,14 @@
     "updateNow": "Ажурирај сада",
     "updatingContainer": "Преузима се нова слика и поново се покреће. Страница ће се поново учитати када се FreeLLMAPI врати.",
     "updateNowFailed": "Ажурирач није прихватио захтев. Проверите да ли контејнер watchtower ради.",
-    "updateNowTimeout": "FreeLLMAPI се није поново покренуо након 5 минута. Проверите логове контејнера watchtower."
+    "updateNowTimeout": "FreeLLMAPI се није поново покренуо након 5 минута. Проверите логове контејнера watchtower.",
+    "injectSystemDate": "System date in prompt",
+    "injectSystemDateHelp": "Prepend today’s UTC date (YYYY-MM-DD) to the system prompt so models query web search for current information. Skipped if the caller already includes a date. Off or Web search is recommended to preserve prompt caching.",
+    "injectSystemDateOff": "Off",
+    "injectSystemDateWebSearch": "Web search",
+    "injectSystemDateAlways": "Always",
+    "readyOnlyModels": "Prikaži samo modele koji sada mogu da rade",
+    "readyOnlyModelsHelp": "Aplikacije koje učitavaju listu modela, poput Open WebUI-ja, vide samo modele koji upravo sada mogu da prime zahtev. Model se ponovo prikazuje čim bude mogao. Aplikacija i dalje može da zatraži celu listu."
   },
   "models": {
     "title": "Модели",
@@ -301,7 +317,8 @@
     "keySelection": "Избор кључа",
     "keySelectionAuto": "Аутоматски",
     "keySelectionLeastRemaining": "Најмање преостало",
-    "keySelectionHint": "Како се бира између више кључева истог провајдера. Аутоматски задржава тренутну ротацију; Најмање преостало рангира кључеве према уоченој квоти и прво пробава онај коме је највише преостало.",
+    "keySelectionRoundRobin": "Редом",
+    "keySelectionHint": "Како се бира између више кључева истог провајдера. Аутоматски задржава тренутну ротацију; Најмање преостало рангира кључеве према уоченој квоти и прво пробава онај коме је највише преостало. Редом користи кључеве један за другим, по један захтев сваки.",
     "cooldownCeiling": "Најдуже аутоматско хлађење",
     "cooldownCeilingHint": "Ограничава колико дуго сопствене процене рутера смеју да искључе неуспешан пар кључа и модела. Лествица обично расте 2 мин, 10 мин, 1 ч, 24 ч, а грешке кредита или нивоа искључују на један дан. Времена поновног покушаја која наведе провајдер никада се не скраћују.",
     "cooldownCeilingDefault": "Подразумевано (до 24 ч)",
@@ -436,6 +453,7 @@
     "familyHaiku": "Хаику",
     "selectPlatform": "Изаберите провајдера",
     "addKey": "Додај кључ",
+    "addAnotherKey": "Додај још један API кључ",
     "keyAdded": "Кључ је додат",
     "endpointKeysShareModels": "Кључеви исте крајње тачке деле њене моделе.",
     "export": "Извоз",
@@ -488,6 +506,9 @@
     "customDisplayNameOptional": "опционо",
     "customFamily": "Породица",
     "customFamilyPlaceholder": "подразумевано је на ИД модела",
+    "customEmbeddingInputType": "Input type",
+    "customEmbeddingInputTypeUnset": "Not specified",
+    "customEmbeddingInputTypeNone": "None (symmetric)",
     "customApiKey": "Кључ API",
     "customCapabilities": "Могућности",
     "addModel": "Додајте модел",
@@ -501,6 +522,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "System One крајње тачке морају да прихватају POST <base URL>/systemone, као llama.cpp, Ollama и LM Studio.",
+    "customDecisionFormat": "Формат",
     "addingCustom": "Додавање…",
     "discoverModels": "Преузми моделе",
     "probeNow": "Тестирај крајњу тачку",
@@ -560,6 +583,7 @@
     "lastWorkedHint": "Last worked: {when}",
     "lastWorkedNever": "Has not served a request or passed a check yet",
     "noAutoCheckHint": "Овај добављач не дозвољава аутоматске провере кључева. Кључ постаје исправан када услужи свој први захтев.",
+    "noAutoCheckQuotaHint": "Овај провајдер не може да провери кључ без трошења квоте, па кључ остаје непроверен док не опслужи свој први захтев. Са кључем је све у реду.",
     "noModelsYetHint": "Ваш каталог још нема моделе овог добављача, па нема шта да услужи.",
     "proxyEnvHintBefore": "Такође се може конфигурисати преко",
     "proxyEnvHintAfter": "варијабла окружења (има предност). Оставите празно да бисте онемогућили. Примери:",
@@ -934,11 +958,21 @@
     "temperature": "Температура",
     "topP": "Top P",
     "maxTokens": "Макс. токена",
+    "reasoningHeading": "Расуђивање",
+    "reasoningHelp": "Колико модел размишља пре одговора. Чува се за сваки модел.",
+    "reasoningUnsupported": "Само за подржане моделе. Важи подразумевана вредност добављача.",
+    "reasoningEffort": "Труд",
+    "reasoningOff": "Искључено",
+    "reasoningLow": "Ниско",
+    "reasoningMedium": "Средње",
+    "reasoningHigh": "Високо",
+    "thinkingBudget": "Буџет за размишљање",
     "errorTitle": "Захтев није успео",
     "attach": "Приложи датотеке",
     "addMenu": "Add files and tools",
     "attachTooMany": "По поруци можете приложити највише {count} датотека.",
     "attachTooLarge": "Датотека {name} је превелика. Ограничење је {max}.",
+    "attachTextTooLarge": "{name} има {size}. Текстуалне датотеке иду у промпт, па порука може да садржи највише {max} текста.",
     "attachUnsupported": "Датотека {name} није подржана. Приложите слике (PNG, JPEG, WebP, GIF) или текстуалне датотеке (TXT, MD, CSV, JSON, LOG).",
     "attachFailed": "Није могуће прочитати датотеку {name}.",
     "noVisionBadge": "Без слика",
@@ -998,7 +1032,8 @@
     "tokMax": "{tokens} ток мак",
     "emptyTitle": "Још нема модела за уграђивање",
     "emptyDesc": "Породице за уграђивање се појављују овде када додате кључ добављача који подржава уграђивање.",
-    "dragToReorder": "Превуците да бисте променили редослед добављача"
+    "dragToReorder": "Превуците да бисте променили редослед добављача",
+    "inputTypeTitle": "Asymmetric embedding model: this side of the vector space is sent as input_type."
   },
   "fusion": {
     "title": "Фусион",
@@ -1233,7 +1268,9 @@
       "hermes": "Агент компаније Nous Research који сам себе усавршава, са трајном меморијом и вештинама, у терминалу или у чет апликацијама.",
       "pi": "Минималистички терминалски агент који обликујете сопственим проширењима, вештинама и шаблонима упита.",
       "reasonix": "Терминалски агент за програмирање направљен за DeepSeek, око кеширања префикса, како би дуге сесије остале јефтине.",
-      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry."
+      "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
+      "zero": "Локални терминалски агент за програмирање са трајним сесијама, дозволама и подршком за било ког провајдера компатибилног са OpenAI.",
+      "dyad": "Десктоп алат отвореног кода за прављење апликација; додајте овај мрежни пролаз као прилагођеног провајдера са URL-ом /v1."
     }
   },
   "update": {
@@ -1373,5 +1410,20 @@
     "tryConfidence": "Сигурност {value}%",
     "tryServedBy": "{model} · {latency} мс",
     "exampleTitle": "Пример захтева"
+  },
+  "pausedKeys": {
+    "oneWithTime": "1 кључ је паузиран због бесплатних ограничења. Враћа се у {time}.",
+    "manyWithTime": "{count} кључева је паузирано због бесплатних ограничења. Враћају се у {time}.",
+    "manyFirstWithTime": "{count} кључева је паузирано због бесплатних ограничења. Први се враћа у {time}.",
+    "oneNoTime": "1 кључ је паузиран због бесплатних ограничења. Вратиће се сам.",
+    "manyNoTime": "{count} кључева је паузирано због бесплатних ограничења. Вратиће се сами.",
+    "allNoCountWithTime": "Ваши кључеви су паузирани због бесплатних ограничења. Први се враћа у {time}.",
+    "allNoCount": "Ваши кључеви су паузирани због бесплатних ограничења. Вратиће се сами.",
+    "addMoreProviders": "Додај више провајдера",
+    "moreProvidersHint": "Више провајдера значи мање пауза.",
+    "tryAdding": "Добре бесплатне опције:",
+    "keyPausedUntil": "Паузирано до {time}",
+    "keyPaused": "Паузирано због ограничења",
+    "groupPaused": "{count} паузирано"
   }
 }
